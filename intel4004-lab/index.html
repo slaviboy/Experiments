@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b121b">
+  <meta name="description" content="An interactive Intel 4004 learning lab: assembler, CPU emulator, calculator, timing and hardware explorer.">
+  <title>4004 Lab — Learn the first microprocessor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="4004 Lab home">
+        <span class="brand-chip">04</span>
+        <span><b>4004</b><small>MICROPROCESSOR LAB</small></span>
+      </a>
+      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.0</div>
+      <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE MACHINE THAT STARTED IT</div>
+          <h1>Meet the <em>Intel 4004.</em><br>One instruction at a time.</h1>
+          <p class="hero-lede">Explore the 1971 4-bit processor from the inside out. Write assembly, translate it into machine code, clock the CPU, and build a working calculator powered by the emulated instruction set.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-tab-target="studio">Open the emulator <span>→</span></button>
+            <button class="btn btn-quiet" data-tab-target="learn">Start the tutorial</button>
+          </div>
+        </div>
+        <div class="hero-chip-wrap" aria-label="Illustration of a 16-pin Intel 4004 processor">
+          <div class="chip-glow"></div>
+          <div class="hero-chip">
+            <div class="chip-notch"></div>
+            <div class="chip-mark">INTEL</div>
+            <div class="chip-number">4004</div>
+            <div class="chip-sub">MICROPROCESSOR</div>
+            <div class="chip-year">1971</div>
+            <div class="chip-corner">©</div>
+            <div class="chip-pin left p1"></div><div class="chip-pin left p2"></div><div class="chip-pin left p3"></div><div class="chip-pin left p4"></div><div class="chip-pin left p5"></div><div class="chip-pin left p6"></div><div class="chip-pin left p7"></div><div class="chip-pin left p8"></div>
+            <div class="chip-pin right p1"></div><div class="chip-pin right p2"></div><div class="chip-pin right p3"></div><div class="chip-pin right p4"></div><div class="chip-pin right p5"></div><div class="chip-pin right p6"></div><div class="chip-pin right p7"></div><div class="chip-pin right p8"></div>
+          </div>
+          <div class="hero-chip-caption"><span>10 µm PMOS</span><span>16-PIN DIP</span><span>2,300 MOS TRANSISTORS</span></div>
+        </div>
+        <div class="hero-stats">
+          <div><strong>4-bit</strong><span>DATA WIDTH</span></div>
+          <div><strong>740 <small>kHz</small></strong><span>MAX. NOMINAL CLOCK</span></div>
+          <div><strong>4,096</strong><span>PROGRAM BYTES</span></div>
+          <div><strong>46</strong><span>INSTRUCTIONS</span></div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Lab sections">
+        <button class="tab active" data-tab="learn"><span class="tab-index">01</span> Learn</button>
+        <button class="tab" data-tab="studio"><span class="tab-index">02</span> Emulator studio</button>
+        <button class="tab" data-tab="calculator"><span class="tab-index">03</span> Calculator</button>
+        <button class="tab" data-tab="hardware"><span class="tab-index">04</span> Silicon & hardware</button>
+      </nav>
+
+      <section class="tab-panel active" id="learnPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">FIELD GUIDE / 01</div><h2>Learn the language of the machine.</h2></div>
+          <p>From voltage levels to opcodes: follow the same path a program takes through the 4004.</p>
+        </div>
+        <div class="learning-grid">
+          <article class="lesson-card lesson-wide">
+            <div class="lesson-number">01 / THE ARCHITECTURE</div>
+            <h3>A tiny computer, split across chips.</h3>
+            <p>The 4004 is the CPU—not the whole calculator. In an MCS-4 system it works with ROM, RAM and shift-register support chips. Program instructions live in ROM; working digits live in RAM.</p>
+            <div class="architecture-flow">
+              <div class="arch-node"><b>4001</b><span>ROM + 4-bit I/O</span><small>PROGRAM</small></div>
+              <div class="arch-arrow">⇄</div>
+              <div class="arch-node arch-core"><b>4004</b><span>4-bit CPU</span><small>PROCESS</small></div>
+              <div class="arch-arrow">⇄</div>
+              <div class="arch-node"><b>4002</b><span>RAM + output port</span><small>DATA</small></div>
+              <div class="arch-arrow">＋</div>
+              <div class="arch-node"><b>4003</b><span>10-bit shifter</span><small>I/O EXPANSION</small></div>
+            </div>
+            <div class="lesson-footnote">The Busicom 141-PF configuration described in the reconstructed listing uses 1 × 4004, 5 × 4001, 2 × 4002 and 3 × 4003 chips.</div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-number">02 / THE DATA PATH</div>
+            <h3>Four bits at a time.</h3>
+            <p>The accumulator and index registers hold one hexadecimal digit each. Two registers can be paired when an 8-bit value is needed.</p>
+            <div class="nibble-demo"><div class="nibble"><i>0</i><i>1</i><i>1</i><i>0</i></div><span class="nibble-equals">=</span><b>6</b><small>ONE NIBBLE</small></div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-number">03 / THE PROGRAM COUNTER</div>
+            <h3>Where is the next byte?</h3>
+            <p>The 12-bit program counter addresses 4,096 bytes. Most instructions are one byte; jumps, immediate pair loads and some branches take two.</p>
+            <div class="pc-demo"><span>PC</span><b>0</b><b>0</b><b>A</b><small>HEX ADDRESS</small></div>
+          </article>
+          <article class="lesson-card lesson-wide">
+            <div class="lesson-number">04 / FROM SOURCE TO SILICON</div>
+            <h3>How a program becomes instructions.</h3>
+            <div class="compile-flow">
+              <div><span class="flow-step">1</span><b>Write assembly</b><small>LD R0<br>ADD R1</small></div>
+              <div class="flow-chevron">→</div>
+              <div><span class="flow-step">2</span><b>Assemble</b><small>Mnemonic + operands<br>become bit patterns</small></div>
+              <div class="flow-chevron">→</div>
+              <div><span class="flow-step">3</span><b>Store in ROM</b><small>8-bit instruction<br>words</small></div>
+              <div class="flow-chevron">→</div>
+              <div><span class="flow-step">4</span><b>Fetch & execute</b><small>Address → decode<br>→ control signals</small></div>
+            </div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-number">05 / THE CLOCK</div>
+            <h3>Eight phases per cycle.</h3>
+            <p>A normal instruction takes 8 clock periods. A two-byte instruction takes 16. The classic 10.8 μs instruction cycle corresponds to an approximately 740 kHz clock.</p>
+            <div class="clock-strip"><span>A1</span><span>A2</span><span>A3</span><span>M1</span><span>M2</span><span>X1</span><span>X2</span><span>X3</span></div>
+            <div class="clock-legend"><span>ADDRESS</span><span>INSTRUCTION</span><span>EXECUTE</span></div>
+          </article>
+          <article class="lesson-card">
+            <div class="lesson-number">06 / HISTORICAL REALITY CHECK</div>
+            <h3>No relays inside this chip.</h3>
+            <p>The 4004 is a silicon-gate, P-channel MOS integrated circuit. Its 2,300 transistors are semiconductor devices, not mechanical relays. Relays belong to a different era of switching hardware.</p>
+            <div class="fact-callout"><b>PMOS</b><span>Transistors switch electrical signals in silicon. There are no moving contacts in the 4004.</span></div>
+          </article>
+        </div>
+        <div class="lesson-bottom-grid">
+          <article class="panel-card">
+            <div class="panel-title-row"><div><div class="eyebrow">YOUR FIRST PROGRAM</div><h3>Add two numbers.</h3></div><button class="text-button" data-load-example="add">Load in studio ↗</button></div>
+            <pre class="code-sample"><span class="code-comment">; R0 = 4, R1 = 3</span>
+        LD  R0      <span class="code-comment">; ACC ← R0</span>
+        ADD R1      <span class="code-comment">; ACC ← ACC + R1</span>
+        XCH R8      <span class="code-comment">; save low nibble</span>
+        TCC         <span class="code-comment">; ACC ← carry</span>
+        XCH R9      <span class="code-comment">; save high nibble</span>
+DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
+            <p class="small-muted">This is newly written teaching code, not the original Busicom program.</p>
+          </article>
+          <article class="panel-card instruction-card">
+            <div class="eyebrow">INSTRUCTION QUICK REFERENCE</div><h3>Useful commands</h3>
+            <div class="instruction-list">
+              <div><code>LD Rn</code><span>Copy register into accumulator</span></div>
+              <div><code>XCH Rn</code><span>Exchange accumulator and register</span></div>
+              <div><code>ADD Rn</code><span>Add register and carry</span></div>
+              <div><code>SUB Rn</code><span>Subtract register with borrow</span></div>
+              <div><code>JUN addr</code><span>Jump to a 12-bit address</span></div>
+              <div><code>JCN cc,addr</code><span>Jump when a condition is true</span></div>
+              <div><code>FIM Pp,imm</code><span>Load an 8-bit register pair</span></div>
+              <div><code>BBL d</code><span>Return and load a nibble</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="studioPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">WORKBENCH / 02</div><h2>Emulator studio.</h2></div>
+          <p>Write real 4004 mnemonics. Assemble to bytes. Then execute, one instruction at a time.</p>
+        </div>
+        <div class="studio-toolbar">
+          <div class="toolbar-left"><span class="status-dot" id="studioStatusDot"></span><span id="studioStatus">ROM not assembled</span><span class="toolbar-divider"></span><label for="exampleSelect">EXAMPLE</label><select id="exampleSelect"><option value="add">Nibble addition</option><option value="count">Count down</option><option value="mul">Repeated-add multiply</option><option value="div">Repeated-subtract divide</option><option value="ram">RAM write / read</option></select></div>
+          <div class="toolbar-actions"><button class="btn btn-small btn-outline" id="assembleBtn">Assemble ↗</button><button class="btn btn-small btn-outline" id="stepBackBtn" disabled>← Back</button><button class="btn btn-small btn-outline" id="stepBtn" disabled>Step →</button><button class="btn btn-small btn-primary" id="runBtn" disabled>Run ▶</button><button class="btn btn-small btn-quiet" id="resetBtn" disabled>Reset</button></div>
+        </div>
+        <div class="studio-grid">
+          <article class="panel-card editor-card">
+            <div class="panel-title-row"><div><div class="eyebrow">SOURCE / ASSEMBLY</div><h3>Program editor <span class="file-tag">.ASM</span></h3></div><button class="text-button" id="restoreCodeBtn">Restore example</button></div>
+            <div class="editor-meta"><span>ORG 000</span><span>16-bit words / 4-bit bus</span><span id="editorLineCount">6 LINES</span></div>
+            <textarea id="sourceEditor" class="source-editor" spellcheck="false" aria-label="4004 assembly source code"></textarea>
+            <div class="editor-help"><span>Comments start with <code>;</code></span><span>Hex: <code>$0A</code> or <code>0x0A</code></span><span>Labels end with <code>:</code></span></div>
+            <div class="assemble-output" id="assembleOutput"><span class="output-placeholder">Assembled bytes and syntax diagnostics will appear here.</span></div>
+          </article>
+          <article class="panel-card cpu-card">
+            <div class="panel-title-row"><div><div class="eyebrow">LIVE MACHINE STATE</div><h3>i4004 CPU <span class="cpu-badge">4-BIT</span></h3></div><div class="run-led" id="runLed">IDLE</div></div>
+            <div class="cpu-registers-primary">
+              <div><small>PROGRAM COUNTER</small><strong id="pcValue">000</strong></div>
+              <div><small>ACCUMULATOR</small><strong id="accValue">0</strong></div>
+              <div><small>CARRY</small><strong id="carryValue">0</strong></div>
+              <div><small>TEST INPUT</small><strong id="testValue">0</strong><button class="pin-toggle" id="testToggle">Toggle input</button></div>
+            </div>
+            <div class="initial-registers"><span>INITIAL REGISTER VALUES</span><label>R0 <input id="initialR0" type="number" min="0" max="15" value="4"></label><label>R1 <input id="initialR1" type="number" min="0" max="15" value="3"></label><small>Applied when assembling or resetting</small></div>
+            <div class="register-bank-title"><span>INDEX REGISTERS</span><span>16 × 4-BIT</span></div>
+            <div class="register-grid" id="registerGrid"></div>
+            <div class="cpu-foot-grid"><div><small>STACK DEPTH</small><b id="stackValue">0 / 3</b></div><div><small>CM LINE</small><b id="cmdValue">RAM 0</b></div><div><small>INSTRUCTIONS</small><b id="instructionCount">0</b></div><div><small>ELAPSED</small><b id="elapsedValue">0.0 μs</b></div></div>
+          </article>
+        </div>
+        <div class="studio-lower-grid">
+          <article class="panel-card datapath-card">
+            <div class="panel-title-row"><div><div class="eyebrow">MICROARCHITECTURE</div><h3>Inside the processor</h3></div><span class="live-state-label" id="datapathState">AWAITING INSTRUCTION</span></div>
+            <div class="datapath" id="datapath">
+              <div class="dp-block dp-pc" data-unit="pc"><b>PC</b><small>12-bit address</small></div>
+              <div class="dp-arrow arrow-top">→</div>
+              <div class="dp-block dp-rom" data-unit="rom"><b>ROM</b><small>instruction fetch</small></div>
+              <div class="dp-arrow arrow-mid">→</div>
+              <div class="dp-block dp-decode" data-unit="decode"><b>OPR / OPA</b><small>instruction decoder</small></div>
+              <div class="dp-arrow arrow-right">→</div>
+              <div class="dp-block dp-alu" data-unit="alu"><b>4-BIT ALU</b><small>arithmetic / logic</small></div>
+              <div class="dp-arrow arrow-down">↕</div>
+              <div class="dp-block dp-acc" data-unit="acc"><b>ACC + CY</b><small>4-bit + 1 flag</small></div>
+              <div class="dp-arrow arrow-left">↔</div>
+              <div class="dp-block dp-reg" data-unit="regs"><b>R0–R15</b><small>index register bank</small></div>
+              <div class="dp-block dp-stack" data-unit="stack"><b>3-LEVEL STACK</b><small>return addresses</small></div>
+              <div class="dp-block dp-bus" data-unit="bus"><b>D0–D3 BUS</b><small>4-bit external bus</small></div>
+            </div>
+            <div class="datapath-caption" id="datapathCaption">The program counter selects a ROM byte. The decoder turns its opcode into control signals; the ALU and registers perform the operation.</div>
+          </article>
+          <article class="panel-card trace-card">
+            <div class="panel-title-row"><div><div class="eyebrow">EXECUTION TRACE</div><h3>What just happened?</h3></div><span class="trace-count" id="traceCount">0 EVENTS</span></div>
+            <div class="last-instruction" id="lastInstruction"><span class="trace-empty">Assemble a program, then press Step or Run.</span></div>
+            <div class="phase-title"><span>INSTRUCTION CYCLE</span><span>8 CLOCK PHASES</span></div>
+            <div class="phase-strip" id="phaseStrip"><span>A1</span><span>A2</span><span>A3</span><span>M1</span><span>M2</span><span>X1</span><span>X2</span><span>X3</span></div>
+            <div class="phase-detail" id="phaseDetail">Address → memory → execute</div>
+            <div class="trace-log" id="traceLog"><div class="trace-empty">No instructions executed yet.</div></div>
+          </article>
+        </div>
+        <div class="panel-card memory-card">
+          <div class="panel-title-row"><div><div class="eyebrow">ROM VIEW / 4 KB ADDRESS SPACE</div><h3>Program memory</h3></div><span class="memory-legend"><i></i> PROGRAM BYTES <b id="romByteCount">0 BYTES LOADED</b></span></div>
+          <div class="memory-grid" id="memoryGrid"><span class="output-placeholder">Assemble a program to inspect its machine-code bytes.</span></div>
+        </div>
+        <div class="panel-card memory-card">
+          <div class="panel-title-row"><div><div class="eyebrow">DATA MEMORY / i4002 MODEL</div><h3>RAM bank <span class="cpu-badge" id="ramBankBadge">DCL 0</span></h3></div><span class="memory-legend">4 REGISTERS × 16 MAIN CHARACTERS · 4 STATUS NIBBLES / REGISTER</span></div>
+          <div class="ram-grid" id="ramGrid"><span class="output-placeholder">RAM contents will appear here.</span></div>
+          <div class="small-muted ram-note">Teaching model: eight virtual command-line banks are shown. The real 4002 interface has additional chip-select and timing details; see the MCS-4 manual for the complete implementation.</div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="calculatorPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">APPLICATION / 03</div><h2>A calculator, built from instructions.</h2></div>
+          <p>Enter two single-digit decimal operands. The 4004 executes the selected assembly routine and produces the answer.</p>
+        </div>
+        <div class="calculator-layout">
+          <article class="panel-card calculator-shell">
+            <div class="calc-topline"><span>BUSICOM-STYLE / 4-BIT CORE</span><span class="calc-power"><i></i> POWER</span></div>
+            <div class="calc-display"><div class="calc-expression" id="calcExpression">READY · ENTER A NUMBER</div><div class="calc-result" id="calcResult">0</div><div class="calc-status" id="calcStatus">CPU WAITING FOR INPUT</div></div>
+            <div class="calc-keypad" id="calcKeypad">
+              <button class="calc-key calc-function" data-key="clear">C</button><button class="calc-key calc-function" data-key="back">⌫</button><button class="calc-key calc-function" data-key="divide">÷</button><button class="calc-key calc-function" data-key="multiply">×</button>
+              <button class="calc-key" data-key="7">7</button><button class="calc-key" data-key="8">8</button><button class="calc-key" data-key="9">9</button><button class="calc-key calc-function" data-key="subtract">−</button>
+              <button class="calc-key" data-key="4">4</button><button class="calc-key" data-key="5">5</button><button class="calc-key" data-key="6">6</button><button class="calc-key calc-function" data-key="add">+</button>
+              <button class="calc-key" data-key="1">1</button><button class="calc-key" data-key="2">2</button><button class="calc-key" data-key="3">3</button><button class="calc-key calc-equals" data-key="equals">=</button>
+              <button class="calc-key calc-zero" data-key="0">0</button><button class="calc-key calc-function" data-key="clearEntry">CE</button><button class="calc-key calc-function" data-key="doubleZero">00</button>
+            </div>
+            <div class="calc-note">ONE DECIMAL DIGIT PER OPERAND · 4-BIT INPUT · INTEGER ARITHMETIC</div>
+          </article>
+          <div class="calculator-explain">
+            <article class="panel-card calc-flow-card">
+              <div class="eyebrow">THE CPU DOES THE MATH</div><h3>Input becomes register data.</h3>
+              <div class="calc-register-inputs"><div><small>OPERAND A → R0</small><b id="calcA">—</b></div><div><small>OPERAND B → R1</small><b id="calcB">—</b></div><div><small>OPERATION → PROGRAM</small><b id="calcOp">—</b></div></div>
+              <div class="calc-result-path"><span>R0 / R1</span><i>→</i><b>4004</b><i>→</i><span>R8 / R9</span></div>
+              <p id="calcMethod">Choose a number and an operation. On “=”, the emulator loads the operands into the index registers and runs an assembled program.</p>
+            </article>
+            <article class="panel-card calc-program-card">
+              <div class="panel-title-row"><div><div class="eyebrow">ASSEMBLED ROUTINE</div><h3>Calculator program</h3></div><span class="file-tag">4004 ASM</span></div>
+              <pre class="calc-code" id="calcCode">; Select an operation to load its routine.
+; The answer will be computed by the CPU.</pre>
+              <div class="calc-machine-actions"><button class="btn btn-small btn-outline" id="calcStepBtn" disabled>Step CPU →</button><button class="btn btn-small btn-primary" id="calcRunBtn" disabled>Run to answer ▶</button><button class="btn btn-small btn-quiet" id="calcResetBtn" disabled>Reset</button></div>
+            </article>
+          </div>
+        </div>
+        <div class="calc-trace-layout">
+          <article class="panel-card"><div class="panel-title-row"><div><div class="eyebrow">LIVE CPU STATE</div><h3>Register snapshot</h3></div><span class="cpu-badge">R8 / R9 = RESULT</span></div><div id="calcRegisterGrid" class="register-grid calc-register-grid"></div><div class="calc-cpu-footer" id="calcCpuFooter">Run a calculation to see the processor state.</div></article>
+          <article class="panel-card"><div class="panel-title-row"><div><div class="eyebrow">INSTRUCTION-BY-INSTRUCTION</div><h3>Calculation trace</h3></div><span class="trace-count" id="calcTraceCount">0 STEPS</span></div><div class="calc-trace" id="calcTrace"><div class="trace-empty">The instruction trace will appear here after you press “=”.</div></div></article>
+        </div>
+        <div class="info-banner"><b>Why only one digit per operand?</b><span>This teaching calculator loads each decimal input as one 4-bit nibble (0–9), matching the 4004’s native data width. Results can use multiple nibbles: for example, 9 × 9 = 81 (hex 0x51). Division shows quotient and remainder.</span></div>
+      </section>
+
+      <section class="tab-panel" id="hardwarePanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">PHYSICAL DESIGN / 04</div><h2>Silicon, signals & switches.</h2></div>
+          <p>Study the real processor package and architecture, then inspect an educational transistor-count model.</p>
+        </div>
+        <div class="hardware-top-grid">
+          <article class="panel-card die-card">
+            <div class="panel-title-row"><div><div class="eyebrow">THE SILICON DIE / SYMBOLIC VIEW</div><h3>2,300 transistor markers</h3></div><span class="cpu-badge">PMOS · 10 μm</span></div>
+            <div class="die-toolbar"><span>46 × 50 = 2,300 SYMBOLIC DEVICES</span><span id="dieSelection">SELECT A MARKER</span></div>
+            <canvas id="dieCanvas" width="690" height="390" aria-label="Grid of 2300 symbolic transistor markers. This is not the actual die layout."></canvas>
+            <div class="die-legend"><span><i class="marker-dot"></i> Transistor marker</span><span><i class="marker-outline"></i> Selected marker</span><span>Click a dot to inspect its teaching-model identifier</span></div>
+            <p class="disclaimer">Important: every dot represents one transistor in the published count, but the grid is deliberately symbolic. It is not a recovered transistor placement map, extracted netlist, or transistor-by-transistor recreation of the original chip. The source site provides original mask/layout analysis tools and redrawn schematics for deeper study.</p>
+          </article>
+          <article class="panel-card transistor-card">
+            <div class="eyebrow">PMOS SWITCH EXPLORER</div><h3>One transistor, conceptually.</h3>
+            <p>A PMOS transistor is a voltage-controlled switch. In a simplified high-side model, pulling its gate low turns it on; bringing the gate near the source turns it off.</p>
+            <div class="pmos-demo">
+              <svg viewBox="0 0 420 220" role="img" aria-label="Simplified PMOS transistor switch with gate and output nodes">
+                <line x1="205" y1="22" x2="205" y2="72" class="wire"/><line x1="205" y1="146" x2="205" y2="190" class="wire"/>
+                <line x1="205" y1="72" x2="205" y2="146" class="channel" id="pmosChannel"/>
+                <line x1="92" y1="108" x2="165" y2="108" class="gate-wire"/><line x1="165" y1="85" x2="165" y2="131" class="gate"/>
+                <circle cx="187" cy="108" r="12" class="gate-bubble"/><line x1="199" y1="108" x2="205" y2="108" class="wire"/>
+                <line x1="205" y1="22" x2="300" y2="22" class="wire"/><line x1="205" y1="190" x2="300" y2="190" class="wire"/>
+                <circle cx="205" cy="22" r="5" class="node-dot"/><circle cx="205" cy="190" r="5" class="node-dot"/>
+                <text x="310" y="27" class="svg-label">SOURCE / VDD</text><text x="310" y="195" class="svg-label">OUTPUT</text><text x="33" y="101" class="svg-label">GATE</text>
+                <text x="222" y="111" class="svg-small">PMOS</text><text x="222" y="126" class="svg-small">SWITCH</text>
+                <path d="M 200 158 L 210 158 M 205 153 L 205 163" class="svg-small-line"/>
+              </svg>
+              <div class="switch-controls"><button class="switch-button active" id="gateLowBtn">Gate LOW</button><button class="switch-button" id="gateHighBtn">Gate HIGH</button></div>
+              <div class="switch-state" id="switchState"><span class="switch-indicator on"></span><b>CONDUCTING</b><small>Gate low → PMOS on → output pulled toward source</small></div>
+            </div>
+            <div class="caution-note">This is a simplified device-level teaching model. Real PMOS behavior depends on terminal voltages, device geometry and circuit loading.</div>
+          </article>
+        </div>
+        <div class="hardware-bottom-grid">
+          <article class="panel-card pinout-card">
+            <div class="panel-title-row"><div><div class="eyebrow">PACKAGE / 16-PIN DIP</div><h3>4004 pinout</h3></div><span class="file-tag">TOP VIEW</span></div>
+            <div class="pinout-wrap">
+              <div class="pin-side"><div><b>1</b><span>D0</span></div><div><b>2</b><span>D1</span></div><div><b>3</b><span>D2</span></div><div><b>4</b><span>D3</span></div><div><b>5</b><span>VSS</span></div><div><b>6</b><span>φ1</span></div><div><b>7</b><span>φ2</span></div><div><b>8</b><span>SYNC</span></div></div>
+              <div class="pin-chip"><div class="pin-chip-notch"></div><b>INTEL</b><strong>4004</strong><small>CPU</small></div>
+              <div class="pin-side pin-right"><div><span>CM-RAM0</span><b>16</b></div><div><span>CM-RAM1</span><b>15</b></div><div><span>CM-RAM2</span><b>14</b></div><div><span>CM-RAM3</span><b>13</b></div><div><span>VDD</span><b>12</b></div><div><span>CM-ROM</span><b>11</b></div><div><span>TEST</span><b>10</b></div><div><span>RESET</span><b>9</b></div></div>
+            </div>
+            <div class="pinout-note">The four D pins form a bidirectional 4-bit bus. φ1 and φ2 are external clock phases; SYNC marks the instruction-cycle boundary. VDD is the negative supply rail relative to VSS in the original PMOS system.</div>
+          </article>
+          <article class="panel-card microarch-card">
+            <div class="eyebrow">CPU RESOURCES / ARCHITECTURE</div><h3>What is inside the 4004?</h3>
+            <div class="resource-list">
+              <div><span>Arithmetic datapath</span><b>4-bit ALU</b></div><div><span>Accumulator</span><b>4-bit + carry</b></div><div><span>Index registers</span><b>16 × 4-bit</b></div><div><span>Register pairs</span><b>8 × 8-bit</b></div><div><span>Program counter</span><b>12-bit</b></div><div><span>Return address stack</span><b>3 levels × 12-bit</b></div><div><span>Instruction word</span><b>8-bit</b></div><div><span>External data bus</span><b>4-bit time-multiplexed</b></div>
+            </div>
+          </article>
+        </div>
+        <article class="panel-card references-card">
+          <div class="eyebrow">SOURCE LIBRARY / PRIMARY DOCUMENTS</div><h3>Go deeper into the original material.</h3>
+          <div class="reference-list">
+            <a href="https://www.4004.com/downloads/" target="_blank" rel="noopener"><span><b>4004.com downloads archive</b><small>Commented Busicom calculator listing, verified schematics, manual, simulators and reverse-engineering tools.</small></span><i>↗</i></a>
+            <a href="https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt" target="_blank" rel="noopener"><span><b>Busicom 141-PF annotated assembly</b><small>Reconstructed calculator software and a detailed description of its hardware and instruction set.</small></span><i>↗</i></a>
+            <a href="https://4004.com/mcs4-manual/" target="_blank" rel="noopener"><span><b>Intel MCS-4 Users Manual (1974)</b><small>System description, CPU, 4001/4002/4003 components, instruction repertoire and programming examples.</small></span><i>↗</i></a>
+            <a href="https://www.4004.com/assets/redrawn-4004-schematics-2006-11-12.pdf" target="_blank" rel="noopener"><span><b>Verified Intel 4004 schematics</b><small>Three-sheet redrawn CPU logic schematics.</small></span><i>↗</i></a>
+            <a href="https://timeline.intel.com/1971/the-first-programmable-microprocessor%3A-the-4004" target="_blank" rel="noopener"><span><b>Intel history: the first microprocessor</b><small>Background on the 4004 and the 2,300-transistor die.</small></span><i>↗</i></a>
+          </div>
+          <p class="license-note">This lab links to the historical source materials; it does not include the original Busicom code or claim to reproduce the original chip layout. The commented assembly distributed at 4004.com has its own attribution, non-commercial and share-alike terms—review its notice before reusing it.</p>
+        </article>
+      </section>
+    </main>
+    <footer class="footer"><span>4004 MICROPROCESSOR LAB <b>·</b> EDUCATIONAL EMULATOR</span><span>INSPIRED BY THE MCS-4 DOCUMENTATION <b>·</b> 1971 / 1974</span></footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
