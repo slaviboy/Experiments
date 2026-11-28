@@ -1,0 +1,22 @@
+{
+  "name": "intel-4004-lab",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A modular TypeScript Intel 4004 learning, emulation and MOS circuit tracing lab.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types scripts/test-runner.ts"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
+  }
+}
