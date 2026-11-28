@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b121b">
-  <meta name="description" content="An interactive Intel 4004 learning lab: assembler, CPU emulator, calculator, timing and hardware explorer.">
+  <meta name="description" content="An interactive Intel 4004 learning lab: assembler, CPU emulator, calculator, hardware explorer and MOS circuit tracing workspace.">
   <title>4004 Lab — Learn the first microprocessor</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ctt.css">
 </head>
 <body>
   <div class="shell">
@@ -15,7 +16,7 @@
         <span class="brand-chip">04</span>
         <span><b>4004</b><small>MICROPROCESSOR LAB</small></span>
       </a>
-      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.0</div>
+      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.1</div>
       <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
     </header>
 
@@ -57,6 +58,7 @@
         <button class="tab" data-tab="studio"><span class="tab-index">02</span> Emulator studio</button>
         <button class="tab" data-tab="calculator"><span class="tab-index">03</span> Calculator</button>
         <button class="tab" data-tab="hardware"><span class="tab-index">04</span> Silicon & hardware</button>
+        <button class="tab" data-tab="circuits"><span class="tab-index">05</span> Circuit tracer</button>
       </nav>
 
       <section class="tab-panel active" id="learnPanel">
@@ -321,9 +323,105 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
           <p class="license-note">This lab links to the historical source materials; it does not include the original Busicom code or claim to reproduce the original chip layout. The commented assembly distributed at 4004.com has its own attribution, non-commercial and share-alike terms—review its notice before reusing it.</p>
         </article>
       </section>
+
+      <section class="tab-panel" id="circuitsPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">CHIP TRACING / 05</div><h2>Build and simulate transistor circuits.</h2></div>
+          <p>A CTT-inspired workspace for tracing MOS devices, connecting nets, and testing digital logic at switch level.</p>
+        </div>
+        <div class="ctt-intro">
+          <p>Place PMOS/NMOS transistors, power rails and I/O pins. Trace wires between terminals, change input levels, and inspect which channels conduct. The sample circuits are editable projects, not extracted circuitry from the Intel 4004 die.</p>
+          <span class="ctt-badge">BROWSER CIRCUIT EDITOR · MOS SWITCH MODEL</span>
+        </div>
+        <div class="ctt-toolbar" role="toolbar" aria-label="Circuit editor tools">
+          <button class="ctt-tool active" data-ctt-tool="select" title="Select and move (S)">↖ SELECT</button>
+          <button class="ctt-tool" data-ctt-tool="wire" title="Connect terminals (W)">／ WIRE</button>
+          <span class="ctt-toolbar-sep"></span>
+          <button class="ctt-tool" id="cttSimulateBtn">▶ SIMULATE</button>
+          <button class="ctt-tool" id="cttTruthBtn">TRUTH TABLE</button>
+          <button class="ctt-tool" id="cttFitViewBtn">FIT VIEW</button>
+          <span class="ctt-toolbar-sep"></span>
+          <button class="ctt-tool" id="cttUndoBtn">↶ UNDO</button>
+          <button class="ctt-tool" id="cttRedoBtn">↷ REDO</button>
+          <button class="ctt-tool" id="cttClearSelectionBtn">CLEAR SELECT</button>
+          <span class="ctt-toolbar-sep"></span>
+          <select id="cttExampleSelect" aria-label="Load circuit example"><option value="inverter">CMOS inverter</option><option value="nand">2-input NAND</option><option value="blank">Blank project</option></select>
+          <button class="ctt-tool" id="cttLoadExampleBtn">LOAD</button>
+        </div>
+        <div class="ctt-layout">
+          <aside class="ctt-sidebar">
+            <div class="ctt-side-title">Components · click then place</div>
+            <div class="ctt-palette">
+              <button data-ctt-add="pmos"><b>◒ PMOS</b><small>P-channel MOS</small></button>
+              <button data-ctt-add="nmos"><b>◓ NMOS</b><small>N-channel MOS</small></button>
+              <button data-ctt-add="vcc"><b>＋ VCC</b><small>Logic HIGH</small></button>
+              <button data-ctt-add="gnd"><b>⊥ GND</b><small>Logic LOW</small></button>
+              <button data-ctt-add="input"><b>IN</b><small>Input pin</small></button>
+              <button data-ctt-add="output"><b>OUT</b><small>Output pin</small></button>
+              <button data-ctt-add="pullup"><b>↑ PULL</b><small>Weak HIGH</small></button>
+              <button data-ctt-add="pulldown"><b>↓ PULL</b><small>Weak LOW</small></button>
+            </div>
+            <div class="ctt-action-row">
+              <button id="cttDeleteBtn">DELETE SELECTED</button>
+              <button id="cttRotateBtn">ROTATE 90°</button>
+              <button id="cttGroupBtn">GROUP SELECTED</button>
+            </div>
+            <div class="ctt-component-count" id="cttComponentCount">0 COMPONENTS · 0 WIRES</div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Reference image layer</div>
+              <button class="ctt-input-toggle" id="cttLayerLoadBtn">LOAD DIE / LAYOUT IMAGE</button>
+              <input type="file" id="cttLayerFile" accept="image/*" hidden>
+              <label for="cttLayerOpacity">IMAGE OPACITY</label>
+              <input type="range" id="cttLayerOpacity" min="0" max="100" value="45">
+              <div class="ctt-action-row"><button id="cttLayerToggleBtn">HIDE LAYER</button><button id="cttLayerClearBtn">REMOVE IMAGE</button></div>
+              <div class="ctt-empty" id="cttLayerInfo">No reference image loaded. Add a microscope image to trace its metal or silicon paths.</div>
+            </div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Selected component</div>
+              <div id="cttInspector" class="ctt-inspector-empty">Select a transistor, pin, or power component to inspect it.</div>
+              <div id="cttInputInspector"></div>
+            </div>
+            <p class="ctt-note">Tip: In Wire mode, click one terminal, then another terminal or existing wire endpoint. In Select mode, drag components to rearrange the circuit.</p>
+          </aside>
+          <div class="ctt-canvas-wrap">
+            <div class="ctt-canvas-head"><b id="cttCanvasTitle">CMOS INVERTER · SWITCH-LEVEL NETLIST</b><span id="cttCameraLabel">ZOOM 100% · PAN WITH SPACE + DRAG</span></div>
+            <div class="ctt-canvas-scroll" id="cttCanvasArea"><canvas id="cttCanvas" class="select-mode" width="1200" height="720" aria-label="Interactive transistor circuit canvas"></canvas><div class="ctt-canvas-overlay" id="cttCanvasHint">S SELECT · W WIRE · DELETE REMOVE · SPACE+DRAG PAN · WHEEL ZOOM</div></div>
+            <div class="ctt-canvas-actions"><small id="cttStatus">Ready. Select a component or choose a tool.</small><div class="ctt-action-row"><button id="cttSaveBtn">EXPORT PROJECT JSON</button><button id="cttImportBtn">IMPORT JSON</button><button id="cttVerilogBtn">EXPORT VERILOG</button><input type="file" id="cttImportFile" accept=".json,application/json" hidden></div></div>
+          </div>
+          <aside class="ctt-sidebar right">
+            <div class="ctt-side-title">Signals & logic analyzer</div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Output pins</div>
+              <div class="ctt-signal-list" id="cttOutputSignals"><div class="ctt-empty">Add an output pin to monitor a net.</div></div>
+            </div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Input controls</div>
+              <div id="cttInputControls" class="ctt-input-list"><div class="ctt-empty">Add an input pin to drive the circuit.</div></div>
+            </div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">MOS conduction</div>
+              <div id="cttMosAnalyzer" class="ctt-analyzer">Run simulation to inspect conducting channels.</div>
+            </div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Truth table</div>
+              <div id="cttTruthSummary" class="ctt-analyzer">Generate the truth table for up to 5 inputs.</div>
+              <div class="ctt-table-wrap" id="cttTruthTable"></div>
+            </div>
+            <div class="ctt-side-card">
+              <div class="ctt-side-title">Signal legend</div>
+              <div class="ctt-legend"><span><i class="hi"></i>HIGH / conducting</span><span><i class="lo"></i>LOW / off</span><span><i class="unk"></i>unknown / conflict</span></div>
+            </div>
+          </aside>
+        </div>
+        <div class="ctt-disclaimer"><b>Model limits:</b> this is a switch-level digital MOS teaching simulator. It does not calculate analog voltage, capacitance, current, timing propagation, enhancement/depletion device physics, or metastability. The 4004 hardware tab's 2,300 markers remain symbolic; this editor does not claim to contain an extracted transistor-by-transistor 4004 netlist or die layout. Reference: <a href="https://ic.onidev.fr/en/pipe/ctt.html" target="_blank" rel="noopener">Chip Tracing Tool documentation</a>.</div>
+      </section>
     </main>
+    <div class="ctt-modal-backdrop" id="cttVerilogModal" role="dialog" aria-modal="true" aria-label="Generated Verilog netlist">
+      <div class="ctt-modal"><h3>Generated Verilog netlist</h3><p class="ctt-note">The netlist exports the traced MOS connectivity as Verilog switch primitives. Review pin names and simulator support before using it in a separate HDL tool.</p><pre id="cttVerilogCode"></pre><div class="ctt-modal-actions"><button class="ctt-tool" id="cttModalClose">CLOSE</button><button class="ctt-tool" id="cttDownloadVerilog">DOWNLOAD .V</button><button class="ctt-btn-primary" id="cttCopyVerilog">COPY</button></div></div>
+    </div>
     <footer class="footer"><span>4004 MICROPROCESSOR LAB <b>·</b> EDUCATIONAL EMULATOR</span><span>INSPIRED BY THE MCS-4 DOCUMENTATION <b>·</b> 1971 / 1974</span></footer>
   </div>
   <script src="app.js"></script>
+  <script src="ctt.js"></script>
 </body>
 </html>
