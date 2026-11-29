@@ -121,7 +121,7 @@ export class I4004 {
     return (mask & 0x8) ? !condition : condition;
   }
 
-  buildBus(address, opcode, operand, cycles, mnemonic) {
+  buildBus(address, opcode, operand, cycles, mnemonic, extraCycle: { address: number; value: number; label: string } | null = null) {
     const makeCycle = (wordAddress, byte, label) => {
       const value = byte & 255;
       return [
@@ -136,7 +136,11 @@ export class I4004 {
       ];
     };
     const bus = makeCycle(address, opcode, 'Opcode');
-    if (cycles === 2) bus.push(...makeCycle((address + 1) & 0xFFF, operand, 'Second word'));
+    if (cycles === 2) {
+      if (operand !== null) bus.push(...makeCycle((address + 1) & 0xFFF, operand, 'Second instruction word'));
+      else if (extraCycle) bus.push(...makeCycle(extraCycle.address, extraCycle.value, extraCycle.label));
+      else bus.push(...makeCycle((address + 1) & 0xFFF, 0, 'Additional memory cycle'));
+    }
     return bus;
   }
 
@@ -150,6 +154,7 @@ export class I4004 {
     let cycles = 1;
     let units = ['pc', 'rom', 'decode'];
     let detail = '';
+    let extraCycle: { address: number; value: number; label: string } | null = null;
     this.lastChangedReg = -1;
 
     const readSecond = () => { cycles = 2; operand = this.readByte(); return operand; };
@@ -180,7 +185,11 @@ export class I4004 {
       if ((opcode & 1) === 0) {
         mnemonic = 'FIN'; description = DESCRIPTION.FIN;
         const indirect = ((this.pc & 0xF00) | this.pairValue(0)) & 0xFFF;
-        this.setPair(pair, this.program[indirect]); units.push('rom', 'regs'); detail = `ROM[$${hex(indirect, 3)}] → P${pair}`;
+        const tableByte = this.program[indirect];
+        this.setPair(pair, tableByte);
+        cycles = 2;
+        extraCycle = { address: indirect, value: tableByte, label: 'FIN indirect table-data fetch' };
+        units.push('rom', 'regs'); detail = `ROM[$${hex(indirect, 3)}] → P${pair}; one-byte FIN uses a second memory cycle`;
       } else {
         mnemonic = 'JIN'; description = DESCRIPTION.JIN;
         const destination = (this.pc & 0xF00) | this.pairValue(pair);
@@ -235,10 +244,10 @@ export class I4004 {
         case 0xF5: { mnemonic = 'RAL'; description = DESCRIPTION.RAL; const oldCarry = this.carry; this.carry = (this.acc >> 3) & 1; setAcc(((this.acc << 1) & 15) | oldCarry); detail = `rotate left → ACC $${hex(this.acc)}, CY ${this.carry}`; units.push('alu'); break; }
         case 0xF6: { mnemonic = 'RAR'; description = DESCRIPTION.RAR; const oldCarry = this.carry; this.carry = this.acc & 1; setAcc((this.acc >> 1) | (oldCarry << 3)); detail = `rotate right → ACC $${hex(this.acc)}, CY ${this.carry}`; units.push('alu'); break; }
         case 0xF7: mnemonic = 'TCC'; description = DESCRIPTION.TCC; setAcc(this.carry); this.carry = 0; detail = `ACC ← carry ($${hex(this.acc)}); CY ← 0`; units.push('alu'); break;
-        case 0xF8: { mnemonic = 'DAC'; description = DESCRIPTION.DAC; const old = this.acc; setAcc(old - 1); this.carry = old === 0 ? 1 : 0; detail = `ACC ← $${hex(this.acc)}${old === 0 ? ' (borrow)' : ''}`; units.push('alu'); break; }
+        case 0xF8: { mnemonic = 'DAC'; description = DESCRIPTION.DAC; const old = this.acc; setAcc(old - 1); this.carry = old === 0 ? 0 : 1; detail = `ACC ← $${hex(this.acc)}; CY ← ${this.carry} (${old === 0 ? 'borrow' : 'no borrow'})`; units.push('alu'); break; }
         case 0xF9: mnemonic = 'TCS'; description = DESCRIPTION.TCS; setAcc(9 + this.carry); this.carry = 0; detail = `ACC ← ${this.acc}; CY ← 0`; units.push('alu'); break;
         case 0xFA: mnemonic = 'STC'; description = DESCRIPTION.STC; this.carry = 1; detail = 'CY ← 1'; units.push('alu'); break;
-        case 0xFB: { mnemonic = 'DAA'; description = DESCRIPTION.DAA; if (this.acc > 9 || this.carry) { const sum = this.acc + 6; this.carry = sum > 15 ? 1 : 0; setAcc(sum); detail = `decimal adjust → ACC $${hex(this.acc)}, CY ${this.carry}`; } else detail = 'no decimal correction required'; units.push('alu'); break; }
+        case 0xFB: { mnemonic = 'DAA'; description = DESCRIPTION.DAA; if (this.acc > 9 || this.carry) { const oldCarry = this.carry; const sum = this.acc + 6; if (sum > 15) this.carry = 1; else this.carry = oldCarry; setAcc(sum); detail = `decimal adjust → ACC $${hex(this.acc)}, CY ${this.carry}`; } else detail = 'no decimal correction required'; units.push('alu'); break; }
         case 0xFC: { mnemonic = 'KBP'; description = DESCRIPTION.KBP; const map = { 0: 0, 1: 1, 2: 2, 4: 3, 8: 4 }; setAcc(Object.prototype.hasOwnProperty.call(map, this.acc) ? map[this.acc] : 15); detail = `keyboard nibble → $${hex(this.acc)}`; units.push('alu'); break; }
         case 0xFD: mnemonic = 'DCL'; description = DESCRIPTION.DCL; this.cmdLine = this.acc & 7; detail = `command line bank ← ${this.cmdLine}`; units.push('bus'); break;
         default: mnemonic = 'RES'; description = 'Reserved opcode.'; detail = `reserved operation $${hex(value)}`;
@@ -250,7 +259,7 @@ export class I4004 {
     this.totalClockTicks += cycles * 8;
     this.lastUnits = [...new Set(units)];
     const bytes = operand === null ? [opcode] : [opcode, operand];
-    this.lastBus = this.buildBus(address, opcode, operand, cycles, mnemonic);
+    this.lastBus = this.buildBus(address, opcode, operand, cycles, mnemonic, extraCycle);
     this.lastInstruction = {
       address, opcode, operand, bytes, mnemonic, description, detail,
       nextPC: this.pc, cycles, instructionCount: this.instructionCount,

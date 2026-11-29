@@ -2,7 +2,7 @@ import { hex } from './utils.ts';
 import type { AssemblyRecord, AssemblyResult, ParsedAssemblyLine } from './types.ts';
 
 /** Intel 4004 opcode descriptions shared with the CPU trace view. */
-const CONDITION_BITS: Record<string, number> = { TZ: 1, C1: 2, AZ: 4, TN: 8, C0: 10, AN: 12 };
+const CONDITION_BITS: Record<string, number> = { TZ: 0x1, C1: 0x2, AZ: 0x4, TN: 0x9, C0: 0xA, AN: 0xC };
 const FIXED_OPS: Record<string, number> = {
   NOP: 0x00,
   WRM: 0xE0, WMP: 0xE1, WRR: 0xE2, WPM: 0xE3,
@@ -20,7 +20,7 @@ export const DESCRIPTION: Record<string, string> = {
   JCN: 'Test the selected condition flags and branch within the current 256-byte program page.',
   FIM: 'Fetch an immediate 8-bit value from the next ROM byte into a register pair.',
   SRC: 'Send an index-register pair to the external RAM / ROM command-address interface.',
-  FIN: 'Fetch an 8-bit value indirectly from the current ROM page using R0:R1.',
+  FIN: 'Fetch an 8-bit table value indirectly using P0 (R0:R1) into the selected pair. FIN is one byte but takes two memory cycles.',
   JIN: 'Jump indirectly using the selected register pair as the low 8 bits of the address.',
   JUN: 'Load the 12-bit program counter with an absolute ROM address.',
   JMS: 'Push the return address onto the three-level stack, then jump to a subroutine.',
@@ -44,8 +44,8 @@ export const DESCRIPTION: Record<string, string> = {
   IAC: 'Increment the accumulator; set carry on overflow.', CMC: 'Complement the carry flag.',
   CMA: 'Complement all four accumulator bits.', RAL: 'Rotate the accumulator left through the carry flag.',
   RAR: 'Rotate the accumulator right through the carry flag.', TCC: 'Copy carry into the accumulator, then clear carry.',
-  DAC: 'Decrement the accumulator.', TCS: 'Transfer carry to the decimal subtract constant (9 or 10), then clear carry.',
-  STC: 'Set the carry flag.', DAA: 'Decimal-adjust the accumulator by adding six when required.',
+  DAC: 'Decrement the accumulator; CY is 1 when no borrow occurs and 0 when a borrow occurs.', TCS: 'Transfer carry to the decimal subtract constant (9 or 10), then clear carry.',
+  STC: 'Set the carry flag.', DAA: 'If ACC is greater than 9 or CY is 1, add six for BCD correction. Set CY on correction overflow; otherwise preserve CY.',
   KBP: 'Convert a one-hot keyboard nibble to its key number.', DCL: 'Select one of eight command-line banks using the low three accumulator bits.'
 };
 

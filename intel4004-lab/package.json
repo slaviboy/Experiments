@@ -1,9 +1,9 @@
 {
   "name": "intel-4004-lab",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "type": "module",
-  "description": "A modular TypeScript Intel 4004 and MCS-4 learning lab with Busicom 141-PF firmware reference and all four bundled schematic SVGs.",
+  "description": "A modular TypeScript Intel 4004 and MCS-4 learning lab with a complete programmer course and Busicom 141-PF firmware reference and all four bundled schematic SVGs.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "npm run typecheck && vite build",

@@ -25,6 +25,14 @@ function showTab(name) {
 $$('.tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 $$('[data-tab-target]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tabTarget)));
 $$('[data-load-example]').forEach((button) => button.addEventListener('click', () => { loadStudioExample(button.dataset.loadExample); showTab('studio'); }));
+document.addEventListener('lab:loadsource', (event) => {
+  const detail = (event as CustomEvent<{ source?: string }>).detail || {};
+  stopStudioRun();
+  sourceEditor.value = String(detail.source || '');
+  updateEditorLineCount();
+  assembleStudio();
+  showTab('studio');
+});
 
 // Studio state
 let studioCpu = new I4004();
@@ -178,7 +186,7 @@ function renderStudio() {
   const phases = $$('#phaseStrip span');
   phases.forEach((phase, index) => phase.classList.toggle('active', studioCpu.lastInstruction && (studioCpu.lastCycleCount === 1 ? index < 8 : index < 8)));
   const bus = studioCpu.lastBus;
-  $('#phaseDetail').textContent = bus.length ? bus.slice(0, 8).map((slot) => `${slot.name}:${slot.value}`).join('  ·  ') + (bus.length > 8 ? '  /  second word → 8 more phases' : '') : 'Address → memory → execute';
+  $('#phaseDetail').textContent = bus.length ? bus.slice(0, 8).map((slot) => `${slot.name}:${slot.value}`).join('  ·  ') + (bus.length > 8 ? '  /  second memory cycle → 8 more phases' : '') : 'Address → memory → execute';
   $('#traceLog').innerHTML = studioTrace.slice().reverse().map((entry, index) => `<div class="trace-entry ${index === 0 ? 'current' : ''}"><span class="trace-pc">${hex(entry.address, 3)}</span><span class="trace-code">${entry.bytes.map((byte) => hex(byte, 2)).join(' ')}</span><span class="trace-desc">${entry.mnemonic} · ${escapeHTML(entry.detail || entry.description)}</span></div>`).join('') || '<div class="trace-empty">No instructions executed yet.</div>';
   $$('.dp-block').forEach((block) => block.classList.toggle('active', studioCpu.lastUnits.includes(block.dataset.unit)));
   $('#datapathState').textContent = studioCpu.lastInstruction ? `${studioCpu.lastInstruction.mnemonic} · ${studioCpu.lastInstruction.cycles} CYCLE${studioCpu.lastInstruction.cycles > 1 ? 'S' : ''}` : 'AWAITING INSTRUCTION';

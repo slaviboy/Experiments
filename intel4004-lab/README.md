@@ -1,4 +1,4 @@
-# Intel 4004 Lab — TypeScript Edition 3.1
+# Intel 4004 Lab — TypeScript Edition 3.2
 
 A modular browser-based learning and experimentation environment for the Intel MCS-4 family. This project includes an Intel 4004 instruction-level emulator and assembler, a 4004 assembly calculator, a source-calibrated Busicom 141-PF teaching model, an MCS-4 research reference, a MOS switch-level circuit editor, and all four MCS-4 schematic SVGs as local assets.
 
@@ -142,3 +142,16 @@ The emulator and tutorial were informed by:
 - [Intel's 4004 historical overview](https://timeline.intel.com/1971/the-first-programmable-microprocessor%3A-the-4004)
 
 The MCS-4 research project states that its works are generally licensed CC BY-NC-SA 3.0 unless otherwise noted; Intel manual scans are separately marked as Intel-copyrighted. Review the upstream notices and provide attribution before redistributing modified research artwork. The historical annotated Busicom listing has its own attribution and licensing notice. The Busicom view transcribes and paraphrases source tables for educational reference; the interactive calculator behavior is a separate TypeScript model, not a copy or execution of that program.
+
+
+## Complete programming course
+
+The in-app **Manual** tab is a 22-chapter programmer course covering the 4004 datapath, all 46 instructions, opcode formats, assembly syntax, assembler passes, debugger workflow, arithmetic/BCD, branches and TEST input, subroutines, ROM/RAM/I/O, Busicom system behavior, and nine guided labs. The detailed standalone reference is `docs/MCS4-LEARNING-MANUAL.md`.
+
+Useful entry points in the Manual tab:
+- Search the 46-instruction reference and load an instruction example into Studio.
+- Decode an arbitrary opcode byte into OPR/OPA fields.
+- Load runnable examples for JCN, TEST, ISZ, FIN, BCD, subroutines and RAM.
+- Follow the arithmetic chapter to build a four-function calculator from 4-bit routines.
+
+The 4004 instruction decoder is fixed hardware. `src/data/instruction-reference.ts` is documentation/UI metadata; `src/core/assembler.ts` encodes assembly text; `src/core/processor.ts` executes fetched bytes. Adding a row to the reference metadata alone does not implement a new instruction.

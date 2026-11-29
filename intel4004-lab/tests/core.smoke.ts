@@ -1,6 +1,7 @@
 import { assemble } from '../src/core/assembler.ts';
 import { I4004 } from '../src/core/processor.ts';
-import { CALC_PROGRAMS } from '../src/data/examples.ts';
+import { CALC_PROGRAMS, EXAMPLES } from '../src/data/examples.ts';
+import { INSTRUCTION_REFERENCE } from '../src/data/instruction-reference.ts';
 import { MCS4_CHIPS } from '../src/data/chipset.ts';
 import { Busicom141PF, busicomDrumSectorForCharacter, busicomRoundingSwitchCode } from '../src/core/busicom.ts';
 import { BUSICOM_KEYS, BUSICOM_PRINTER_DRUM, BUSICOM_PRINTER_TIMING, BUSICOM_PRINTER_CHARACTER_MATRIX, BUSICOM_PRINTER_HAMMER_BITS, BUSICOM_SQRT2_PRINTER_SEQUENCE, BUSICOM_ROM_MAP, BUSICOM_STATE_CODES, BUSICOM_MULTIPLY_TRACE } from '../src/data/busicom.ts';
@@ -258,6 +259,86 @@ export function runCoreSmokeTests(): string[] {
   freshEquals.press('clear');
   assert(!freshEquals.snapshot().overflow, 'Busicom C clears overflow');
   results.push('Busicom firmware edge case: fresh equals overflow and C recovery');
+
+  const referenceNames = new Set(INSTRUCTION_REFERENCE.map((entry) => entry.mnemonic));
+  assert(INSTRUCTION_REFERENCE.length === 46 && referenceNames.size === 46, 'manual reference covers all 46 unique defined mnemonics');
+  results.push('Instruction reference: all 46 unique MCS-4 mnemonics are documented');
+
+  const encoded = assemble('LDM $A\nADD R3\nFIM P2, $A7\nJUN $123\nJCN TN, TARGET\nTARGET: NOP');
+  assert(encoded.ok, `instruction encodings assemble: ${encoded.errors.join('; ')}`);
+  const encodedBytes = encoded.records.flatMap((record) => record.bytes);
+  assert(encodedBytes.slice(0, 6).join(',') === [0xDA, 0x83, 0x24, 0xA7, 0x41, 0x23].join(','), 'LDM, ADD, FIM and JUN encode to their documented byte patterns');
+  assert(encodedBytes[6] === 0x19, 'JCN TN uses mask $9 and encodes first byte $19');
+  results.push('Assembler encoding: nibble, register, pair, address and conditional-branch formats');
+
+  const branchSource = '        JCN COND, TAKEN\n        LDM 1\n        JUN DONE\nTAKEN:  LDM 2\nDONE:   JUN DONE';
+  const conditionCases: Array<{ name: string; test: number; carry: number; acc: number; taken: boolean }> = [
+    { name: 'TZ', test: 0, carry: 0, acc: 1, taken: true },
+    { name: 'TZ high', test: 1, carry: 0, acc: 1, taken: false },
+    { name: 'TN', test: 1, carry: 0, acc: 1, taken: true },
+    { name: 'TN low', test: 0, carry: 0, acc: 1, taken: false },
+    { name: 'C1', test: 1, carry: 1, acc: 1, taken: true },
+    { name: 'C0', test: 1, carry: 0, acc: 1, taken: true },
+    { name: 'AZ', test: 1, carry: 0, acc: 0, taken: true },
+    { name: 'AN', test: 1, carry: 0, acc: 1, taken: true },
+  ];
+  for (const testCase of conditionCases) {
+    const source = branchSource.replace('COND', testCase.name.split(' ')[0]);
+    const branch = assemble(source);
+    assert(branch.ok, `JCN ${testCase.name} assembles: ${branch.errors.join('; ')}`);
+    const cpu = new I4004(); cpu.loadProgram(branch);
+    cpu.test = testCase.test; cpu.carry = testCase.carry; cpu.acc = testCase.acc;
+    cpu.step();
+    assert(cpu.pc === (testCase.taken ? 5 : 2), `JCN ${testCase.name} branch decision matches selected condition`);
+  }
+  results.push('JCN condition logic: TZ, TN, C1, C0, AZ and AN execution paths');
+
+  const subCpu = new I4004();
+  const subBytes = assemble('SUB R1\nDONE: JUN DONE');
+  assert(subBytes.ok, 'SUB test program assembles');
+  subCpu.loadProgram(subBytes); subCpu.regs[1] = 2; subCpu.acc = 6; subCpu.carry = 0; subCpu.step();
+  assert(subCpu.acc === 4 && subCpu.carry === 1, '6 − 2 with CY=0 gives 4 and no-borrow output CY=1');
+  subCpu.pc = 0; subCpu.acc = 3; subCpu.carry = 0; subCpu.regs[1] = 8; subCpu.step();
+  assert(subCpu.acc === 11 && subCpu.carry === 0, '3 − 8 yields nibble B and borrow output CY=0');
+  subCpu.pc = 0; subCpu.acc = 6; subCpu.carry = 1; subCpu.regs[1] = 2; subCpu.step();
+  assert(subCpu.acc === 3 && subCpu.carry === 1, 'incoming borrow CY=1 makes 6 − 2 − 1 = 3');
+  const multiSub = assemble(`LDM 2\nXCH R0\nLDM 3\nXCH R1\nLDM 0\nXCH R2\nLDM 8\nXCH R3\nLDM 3\nCLC\nSUB R3\nXCH R8\nCMC\nLD R0\nSUB R2\nXCH R9\nDONE: JUN DONE`);
+  assert(multiSub.ok, 'multi-nibble subtraction example assembles');
+  const multiSubCpu = new I4004(); multiSubCpu.loadProgram(multiSub);
+  for (let i = 0; i < 60; i += 1) multiSubCpu.step();
+  assert(multiSubCpu.regs[9] === 1 && multiSubCpu.regs[8] === 11, 'two-nibble $23 − $08 = $1B using CMC between digit stages');
+  results.push('SUB borrow convention: independent, borrowed and two-nibble chained subtraction');
+
+  const branchCpu = runCalculator(EXAMPLES.branch, 0, 0, 20);
+  assert(branchCpu.acc === 2, 'AZ branch example reaches TAKEN path');
+  const testLow = runCalculator(EXAMPLES.test, 0, 0, 20);
+  assert(testLow.acc === 2, 'TEST low with TZ takes the branch');
+  const testHigh = new I4004();
+  const testHighProgram = assemble(EXAMPLES.test); assert(testHighProgram.ok, 'TEST example assembles');
+  testHigh.loadProgram(testHighProgram); testHigh.test = 1;
+  for (let i = 0; i < 20; i += 1) testHigh.step();
+  assert(testHigh.acc === 1, 'TEST high with TZ falls through');
+  const iszCpu = runCalculator(EXAMPLES.isz, 0, 0, 20);
+  assert(iszCpu.regs[14] === 0, 'ISZ example wraps R14 to zero and exits loop');
+  const finCpu = runCalculator(EXAMPLES.fin, 0, 0, 10);
+  assert(finCpu.regs[2] === 0xA && finCpu.regs[3] === 0xB, 'FIN example fetches ROM byte $AB into P1');
+  const bcdCpu = runCalculator(EXAMPLES.bcd, 0, 0, 20);
+  assert(bcdCpu.regs[9] === 1 && bcdCpu.regs[8] === 5, 'BCD 8 + 7 corrects to high 1, low 5');
+  const subroutineCpu = runCalculator(EXAMPLES.subroutine, 15, 1, 20);
+  assert(subroutineCpu.regs[8] === 0 && subroutineCpu.regs[9] === 1 && subroutineCpu.pc === 2, 'JMS calls addition routine, BBL returns, and result is $10');
+  const moveCpu = runCalculator(EXAMPLES.move, 0, 0, 10);
+  assert(moveCpu.regs[4] === 0xA && moveCpu.acc === 0xA, 'move example demonstrates XCH and LD semantics');
+  results.push('Tutorial programs: branch, TEST pin, ISZ, FIN, BCD, subroutine and register transfer');
+
+  const sourceCollections = [
+    ...Object.entries(EXAMPLES).map(([name, source]) => [`tutorial:${name}`, source] as const),
+    ...Object.entries(CALC_PROGRAMS).map(([name, source]) => [`calculator:${name}`, source] as const),
+  ];
+  for (const [name, source] of sourceCollections) {
+    const assembled = assemble(source);
+    assert(assembled.ok, `${name} source assembles: ${assembled.errors.join('; ')}`);
+  }
+  results.push(`All ${sourceCollections.length} built-in tutorial and calculator programs assemble`);
 
   return results;
 }

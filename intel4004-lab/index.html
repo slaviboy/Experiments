@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="ctt.css">
   <link rel="stylesheet" href="busicom.css">
+  <link rel="stylesheet" href="manual.css">
 </head>
 <body>
   <div class="shell">
@@ -17,7 +18,7 @@
         <span class="brand-chip">04</span>
         <span><b>4004</b><small>MICROPROCESSOR LAB</small></span>
       </a>
-      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 3.1
+      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 3.2
         <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
       </div>
     </header>
@@ -63,6 +64,7 @@
         <button class="tab" data-tab="hardware"><span class="tab-index">05</span> Silicon & hardware</button>
         <button class="tab" data-tab="circuits"><span class="tab-index">06</span> Circuit tracer</button>
         <button class="tab" data-tab="schematics"><span class="tab-index">07</span> MCS-4 schematics</button>
+        <button class="tab" data-tab="manual"><span class="tab-index">08</span> Full user manual</button>
       </nav>
 
       <section class="tab-panel active" id="learnPanel">
@@ -159,7 +161,7 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
           <p>Write real 4004 mnemonics. Assemble to bytes. Then execute, one instruction at a time.</p>
         </div>
         <div class="studio-toolbar">
-          <div class="toolbar-left"><span class="status-dot" id="studioStatusDot"></span><span id="studioStatus">ROM not assembled</span><span class="toolbar-divider"></span><label for="exampleSelect">EXAMPLE</label><select id="exampleSelect"><option value="add">Nibble addition</option><option value="count">Count down</option><option value="mul">Repeated-add multiply</option><option value="div">Repeated-subtract divide</option><option value="ram">RAM write / read</option></select></div>
+          <div class="toolbar-left"><span class="status-dot" id="studioStatusDot"></span><span id="studioStatus">ROM not assembled</span><span class="toolbar-divider"></span><label for="exampleSelect">EXAMPLE</label><select id="exampleSelect"><option value="add">Nibble addition</option><option value="count">Count down</option><option value="mul">Repeated-add multiply</option><option value="div">Repeated-subtract divide</option><option value="ram">RAM write / read</option><option value="branch">JCN condition branch</option><option value="test">External TEST pin</option><option value="isz">ISZ loop counter</option><option value="fin">FIN ROM table lookup</option><option value="bcd">BCD addition / DAA</option><option value="subroutine">JMS / BBL subroutine</option></select></div>
           <div class="toolbar-actions"><button class="btn btn-small btn-outline" id="assembleBtn">Assemble ↗</button><button class="btn btn-small btn-outline" id="stepBackBtn" disabled>← Back</button><button class="btn btn-small btn-outline" id="stepBtn" disabled>Step →</button><button class="btn btn-small btn-primary" id="runBtn" disabled>Run ▶</button><button class="btn btn-small btn-quiet" id="resetBtn" disabled>Reset</button></div>
         </div>
         <div class="studio-grid">
@@ -687,6 +689,7 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
         </div>
         <div class="ctt-disclaimer"><b>Model limits:</b> this is a switch-level digital MOS teaching simulator. It does not calculate analog voltage, capacitance, current, timing propagation, enhancement/depletion device physics, or metastability. The 4004 hardware tab's 2,300 markers remain symbolic; this editor does not claim to contain an extracted transistor-by-transistor 4004 netlist or die layout. Reference: <a href="https://ic.onidev.fr/en/pipe/ctt.html" target="_blank" rel="noopener">Chip Tracing Tool documentation</a>.</div>
       </section>
+      <section class="tab-panel" id="manualPanel"><div id="manualMount"></div></section>
     </main>
     <div class="ctt-modal-backdrop" id="cttVerilogModal" role="dialog" aria-modal="true" aria-label="Generated Verilog netlist">
       <div class="ctt-modal"><h3>Generated Verilog netlist</h3><p class="ctt-note">The netlist exports the traced MOS connectivity as Verilog switch primitives. Review pin names and simulator support before using it in a separate HDL tool.</p><pre id="cttVerilogCode"></pre><div class="ctt-modal-actions"><button class="ctt-tool" id="cttModalClose">CLOSE</button><button class="ctt-tool" id="cttDownloadVerilog">DOWNLOAD .V</button><button class="ctt-btn-primary" id="cttCopyVerilog">COPY</button></div></div>
