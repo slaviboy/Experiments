@@ -7,3 +7,24 @@
 .ctt-canvas-scroll{overflow:auto;height:min(58vw,720px);min-height:500px}
 #cttCanvas{width:100%;height:auto;min-width:650px;min-height:0;aspect-ratio:5/3}
 @media(max-width:760px){.ctt-canvas-scroll{height:420px;min-height:420px}#cttCanvas{width:650px;height:390px}}
+
+/* Higher-fidelity MCS-4 schematic viewer controls */
+.schematic-zoom-toolbar{flex-wrap:wrap;row-gap:7px}
+.schematic-toolbar-divider{height:19px;width:1px;background:#31495a;margin:0 3px}
+.schematic-zoom-toolbar button.is-selected{border-color:#61b8a9;background:#18413f;color:#bdf5e8;box-shadow:inset 0 0 0 1px rgba(97,184,169,.16)}
+.schematic-zoom-toolbar #schematicFullscreen{padding:0 8px;font:8px var(--mono)}
+.schematic-viewport{touch-action:pan-x pan-y;cursor:grab}
+.schematic-viewport.is-panning{cursor:grabbing;user-select:none}
+.schematic-viewport:fullscreen{width:100vw;height:100vh;min-height:100vh;background:#d8dad6;display:flex;align-items:flex-start;justify-content:flex-start}
+.schematic-viewport:fullscreen .schematic-image-inner{min-height:100vh;min-width:100%;padding:24px}
+.schematic-viewport:fullscreen .schematic-image-inner img{box-shadow:0 3px 24px rgba(0,0,0,.24)}
+.schematic-image-inner img{cursor:grab;image-rendering:auto}
+.schematic-viewport.is-panning .schematic-image-inner img{cursor:grabbing}
+@media(max-width:760px){
+  .schematic-zoom-toolbar{align-items:center}
+  .schematic-toolbar-divider{display:none}
+  .schematic-zoom-toolbar .schematic-zoom-hint{flex-basis:100%;margin:2px 0 0}
+}
+@media(max-width:480px){
+  .schematic-zoom-toolbar #schematicFullscreen{margin-left:auto}
+}

@@ -1,6 +1,7 @@
 import { assemble } from '../src/core/assembler.ts';
 import { I4004 } from '../src/core/processor.ts';
 import { CALC_PROGRAMS } from '../src/data/examples.ts';
+import { MCS4_CHIPS } from '../src/data/chipset.ts';
 import { analyseMosNetwork } from '../src/circuit/solver.ts';
 import type { CircuitComponent, CircuitWire, Point } from '../src/circuit/types.ts';
 
@@ -125,6 +126,14 @@ export function runCoreSmokeTests(): string[] {
   const smallProgram = assemble('LDM 5\nXCH R0\nJUN $002');
   assert(smallProgram.ok && smallProgram.records[0].bytes[0] === 0xD5, 'assembler encodes LDM 5 as D5');
   results.push('4004 assembler: machine-code encoding passes');
+
+  const chipIds = MCS4_CHIPS.map((chip) => chip.id).join(',');
+  assert(chipIds === '4001,4002,4003,4004', 'all four MCS-4 chip references are present in order');
+  assert(MCS4_CHIPS.every((chip) => chip.schematicImage.startsWith('https://www.4004.com/2009/i400')), 'each chip has a primary-source schematic image URL');
+  assert(MCS4_CHIPS.every((chip) => chip.schematicSvg.startsWith('./schematics/vector/intel-') && chip.schematicSvg.endsWith('.svg')), 'each chip has one bundled local SVG path');
+  assert(MCS4_CHIPS.every((chip) => chip.svgWidth > 0 && chip.svgHeight > 0 && chip.svgObjects > 0), 'each bundled SVG has positive dimensions and object count metadata');
+  assert(MCS4_CHIPS.map((chip) => chip.id).join(',') === '4001,4002,4003,4004', 'the four bundled SVG references are in MCS-4 order');
+  results.push('MCS-4 source library: all four chips have one bundled SVG, native dimensions and source reference URLs');
 
   return results;
 }

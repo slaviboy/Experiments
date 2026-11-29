@@ -16,7 +16,7 @@
         <span class="brand-chip">04</span>
         <span><b>4004</b><small>MICROPROCESSOR LAB</small></span>
       </a>
-      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.1</div>
+      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.2</div>
       <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
     </header>
 
@@ -59,6 +59,7 @@
         <button class="tab" data-tab="calculator"><span class="tab-index">03</span> Calculator</button>
         <button class="tab" data-tab="hardware"><span class="tab-index">04</span> Silicon & hardware</button>
         <button class="tab" data-tab="circuits"><span class="tab-index">05</span> Circuit tracer</button>
+        <button class="tab" data-tab="schematics"><span class="tab-index">06</span> MCS-4 schematics</button>
       </nav>
 
       <section class="tab-panel active" id="learnPanel">
@@ -322,6 +323,91 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
           </div>
           <p class="license-note">This lab links to the historical source materials; it does not include the original Busicom code or claim to reproduce the original chip layout. The commented assembly distributed at 4004.com has its own attribution, non-commercial and share-alike terms—review its notice before reusing it.</p>
         </article>
+      </section>
+
+
+      <section class="tab-panel" id="schematicsPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">PRIMARY-SOURCE CIRCUITS / 06</div><h2>The complete MCS-4 chip family.</h2></div>
+          <p>Explore the four bundled MCS-4 analyzer schematics as local, editable SVG geometry. Zoom deeply, pan across the drawing, and download each SVG directly.</p>
+        </div>
+        <div class="schematic-source-banner">
+          <span class="schematic-source-mark">SVG BUNDLED</span>
+          <p>All four SVG files are included locally in this project. They contain editable vector lines and rectangles derived from the supplied 1-bit analyzer BMPs; no bitmap is embedded and no generator or download step is required. The geometry preserves the source pixel grid but does not claim semantic transistor recognition or an extracted electrical netlist.</p>
+          <a href="https://www.4004.com/research/mcs4/" target="_blank" rel="noopener">Research source ↗</a>
+        </div>
+        <div class="schematic-workspace">
+          <aside class="schematic-chip-rail" aria-label="Select MCS-4 chip schematic">
+            <div class="schematic-rail-title">SELECT DEVICE</div>
+            <button class="schematic-chip-button active" data-schematic-chip="4001" aria-pressed="true"><b>4001</b><span>MASK ROM</span><small>256 × 8 + I/O</small></button>
+            <button class="schematic-chip-button" data-schematic-chip="4002" aria-pressed="false"><b>4002</b><span>RAM</span><small>320 bits + output</small></button>
+            <button class="schematic-chip-button" data-schematic-chip="4003" aria-pressed="false"><b>4003</b><span>SHIFT REGISTER</span><small>10-bit I/O expander</small></button>
+            <button class="schematic-chip-button" data-schematic-chip="4004" aria-pressed="false"><b>4004</b><span>CPU</span><small>4-bit microprocessor</small></button>
+            <div class="schematic-rail-foot">BUNDLED SVG FILES<br>4004.COM / MCS-4 RESEARCH</div>
+          </aside>
+          <article class="panel-card schematic-viewer-card">
+            <div class="schematic-viewer-head">
+              <div><div class="eyebrow">BUNDLED VECTOR SCHEMATIC / NATIVE RESOLUTION</div><h3 id="schematicChipTitle">Intel 4001 ROM</h3><p id="schematicChipCapacity" class="schematic-capacity">256 × 8-bit words · 2,048 ROM bits · 4-bit I/O</p></div>
+              <div class="schematic-open-actions">
+                <a class="schematic-open-source schematic-download-svg" id="schematicImageSource" href="./schematics/vector/intel-4001-schematic.svg" download="intel-4001-schematic.svg">DOWNLOAD SVG ↓</a>
+                <a class="schematic-open-source" id="schematicOriginalSource" href="https://www.4004.com/2009/i4001-schematic.gif" target="_blank" rel="noopener">ORIGINAL GIF ↗</a>
+              </div>
+            </div>
+            <div class="schematic-zoom-toolbar" role="toolbar" aria-label="Schematic zoom controls">
+              <span>ZOOM</span>
+              <button id="schematicZoomOut" type="button" aria-label="Zoom out">−</button>
+              <output id="schematicZoomLabel">100%</output>
+              <button id="schematicZoomIn" type="button" aria-label="Zoom in">＋</button>
+              <button id="schematicZoomFit" type="button">FIT</button>
+              <button id="schematicZoomNative" type="button">1:1</button>
+              <button id="schematicFullscreen" type="button" aria-label="Toggle full screen">FULLSCREEN</button>
+              <span class="schematic-zoom-hint">Ctrl/⌘ + wheel · drag to pan · double-click to zoom · + / − / 0 / 1</span>
+            </div>
+            <div class="schematic-primitive-legend" aria-label="SVG geometry legend">
+              <span><i class="key-wire" aria-hidden="true"></i>LINE GEOMETRY</span>
+              <span><i class="key-rectangle" aria-hidden="true"></i>RECTANGLE GEOMETRY</span>
+              <span><i class="key-path" aria-hidden="true"></i>EDITABLE SOURCE-PIXEL OBJECTS</span>
+            </div>
+            <div class="schematic-vector-status" id="schematicVectorStatus">LOADING BUNDLED SVG…</div>
+            <div class="schematic-viewport" id="schematicViewport">
+              <div class="schematic-image-inner" id="schematicImageInner">
+                <img id="schematicImage" alt="Intel 4001 ROM complete schematic reference" hidden referrerpolicy="no-referrer">
+                <div id="schematicImageLoading" class="schematic-image-state">LOADING ORIGINAL SCHEMATIC…</div>
+                <div id="schematicImageFallback" class="schematic-image-state" hidden>
+                  <b>The bundled SVG could not be loaded.</b>
+                  <span>Check that the complete project ZIP was extracted and that <code>public/schematics/vector</code> is present.</span>
+                  <a id="schematicFallbackSource" href="https://www.4004.com/2009/i4001-schematic.gif" target="_blank" rel="noopener">Open original source scan ↗</a>
+                </div>
+              </div>
+            </div>
+            <div class="schematic-image-caption" id="schematicImageCaption">LOCAL SVG VECTOR TRACE · SOURCE: 4004.COM MCS-4 RESEARCH</div>
+          </article>
+        </div>
+        <div class="schematic-detail-grid">
+          <article class="panel-card schematic-detail-card">
+            <div class="eyebrow">DEVICE FUNCTION</div><h3 id="schematicChipRole">Mask-programmable program/data ROM with a four-bit I/O port.</h3>
+            <div class="schematic-provenance"><b>HOW THIS SCHEMATIC WAS MADE</b><p id="schematicChipProvenance"></p></div>
+            <div class="schematic-provenance schematic-accuracy"><b>ACCURACY / KNOWN LIMITS</b><p id="schematicChipAccuracy"></p></div>
+            <a id="schematicManualSource" class="schematic-manual-link" href="https://4004.com/mcs4-manual/4001-rom/" target="_blank" rel="noopener">READ INTEL MCS-4 MANUAL CHAPTER ↗</a>
+          </article>
+          <article class="panel-card schematic-facts-card">
+            <div class="eyebrow">FUNCTIONAL REFERENCE</div><h3>What the chip actually does.</h3>
+            <ul id="schematicChipFacts" class="schematic-facts-list"></ul>
+          </article>
+        </div>
+        <div class="schematic-reference-grid">
+          <article class="panel-card">
+            <div class="eyebrow">MASK ARTWORK / LAYOUT</div><h3>Go beyond the schematic.</h3>
+            <p>The four circuit drawings are published as GIF scans; the SVGs in this project are real vector paths traced from those originals and contain no embedded raster images. The source's separate scalable SVG is the 4004 CPU mask artwork, not a circuit schematic.</p>
+            <div class="schematic-ref-actions"><a id="mcs4MaskArtworkLink" href="https://4004.com/4004-50th-1st-cut-svg.html" target="_blank" rel="noopener">OPEN SCALABLE 4004 MASK ARTWORK ↗</a><a id="mcs4AnalyzerArchiveLink" href="https://www.4004.com/assets/i400x_analyzer_20210324.zip" target="_blank" rel="noopener">DOWNLOAD MCS-4 ANALYZER / MASK ARCHIVE ↗</a></div>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">SOURCE & REUSE TERMS</div><h3>Attribution matters.</h3>
+            <p>Schematic imagery and research materials are credited to the 4004.com MCS-4 research project (including Lajos Kintli and contributors). The site states that its works are generally licensed CC BY-NC-SA 3.0 unless otherwise noted. Intel manual scans are separately marked as Intel-copyrighted.</p>
+            <a id="mcs4LicenseLink" class="schematic-manual-link" href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 LICENSE ↗</a>
+          </article>
+        </div>
+        <div class="schematic-integrity-note"><b>Vector accuracy note:</b> these four local SVGs are derived from the MCS-4 analyzer BMP files supplied for this project. They contain native SVG line and rectangle geometry, with no embedded raster images. Their shapes reproduce the source bitmap grid; geometric line/rectangle classification is not the same as semantic transistor, gate or electrical-net recognition. No schematic generator, BMP downloader or first-run network dependency is required.</div>
       </section>
 
       <section class="tab-panel" id="circuitsPanel">

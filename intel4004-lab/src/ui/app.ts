@@ -20,6 +20,7 @@ function showTab(name) {
   $$('.tab').forEach((tab) => tab.classList.toggle('active', tab.dataset.tab === name));
   $$('.tab-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `${name}Panel`));
   if (name === 'hardware') drawDie();
+  window.dispatchEvent(new CustomEvent<string>('lab:tabchange', { detail: name }));
 }
 $$('.tab').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 $$('[data-tab-target]').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tabTarget)));
