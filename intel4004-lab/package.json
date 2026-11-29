@@ -1,15 +1,16 @@
 {
   "name": "intel-4004-lab",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "A modular TypeScript Intel 4004 learning, emulation and MOS circuit tracing lab with four bundled MCS-4 SVG schematics.",
+  "description": "A modular TypeScript Intel 4004 and MCS-4 learning lab with Busicom 141-PF firmware reference and all four bundled schematic SVGs.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types scripts/test-runner.ts && node scripts/verify-schematics.mjs"
+    "test": "node --experimental-strip-types scripts/test-runner.ts && node scripts/verify-schematics.mjs",
+    "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
     "typescript": "7.0.2",

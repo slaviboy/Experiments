@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 5,
+  "generator": "Intel 4004 Lab Geometry-First MCS-4 Schematic Vectorizer",
+  "sourcePage": "https://www.4004.com/research/mcs4/",
+  "license": "CC BY-NC-SA 3.0",
+  "generatedAt": "2026-11-29T12:49:09.555Z",
+  "method": "analyzer BMP preference + custom BMP decode + connected-component separation + centerline skeletonization + explicit SVG line/circle/rect/D-gate elements with stable IDs + scan overlay comparison + separate detail/smooth contour traces",
+  "note": "Structural output is an editable geometrical reconstruction. It is not a native CAD file or analyzer-exported netlist. Wires, junctions, circle/rectangle primitives and a limited D-shaped gate-outline heuristic are represented as separate SVG objects. Complex transistor/resistor symbols and detached glyphs may remain vector paths; object geometry does not assert electrical connectivity.",
+  "chips": [
+    {
+      "id": "4001",
+      "title": "Intel 4001 ROM",
+      "sourceFile": "i4001-schematic.bmp",
+      "sourceFormat": "BMP",
+      "sourceUrl": "https://www.4004.com/assets/i400x_analyzer_20210324.zip :: i4001-schematic.bmp",
+      "signalAnchorFile": "i4001-signals.txt",
+      "signalAnchorAvailable": true,
+      "sourceWidth": 2864,
+      "sourceHeight": 1360,
+      "threshold": 145,
+      "outputs": {
+        "structural": {
+          "file": "intel-4001-schematic-structural.svg",
+          "bytes": 11255666,
+          "sourceComponents": 164,
+          "preservedLabelComponents": 123,
+          "lineAndCurveElements": 19333,
+          "nativeLineElements": 34836,
+          "detectedJunctions": 9686,
+          "editableObjectIds": 50426,
+          "detectedCircles": 0,
+          "detectedRectangles": 18,
+          "detectedGates": 46,
+          "detectedCycles": 46,
+          "geometryElements": 29083,
+          "paths": 19333,
+          "labelGlyphs": 0,
+          "method": "connected-component separation + Zhang-Suen centerline thinning + junction and detached primitive classification"
+        },
+        "detail": {
+          "file": "intel-4001-schematic.svg",
+          "bytes": 4001733,
+          "paths": 4066,
+          "foregroundPaths": 0,
+          "settings": {
+            "ltres": 0.18,
+            "qtres": 0.18,
+            "pathomit": 0
+          }
+        },
+        "smooth": {
+          "file": "intel-4001-schematic-smooth.svg",
+          "bytes": 2508589,
+          "paths": 4066,
+          "foregroundPaths": 0,
+          "settings": {
+            "ltres": 0.82,
+            "qtres": 0.76,
+            "pathomit": 0.45
+          }
+        }
+      }
+    },
+    {
+      "id": "4002",
+      "title": "Intel 4002 RAM",
+      "sourceFile": "i4002-schematic.bmp",
+      "sourceFormat": "BMP",
+      "sourceUrl": "https://www.4004.com/assets/i400x_analyzer_20210324.zip :: i4002-schematic.bmp",
+      "signalAnchorFile": "i4002-signals.txt",
+      "signalAnchorAvailable": true,
+      "sourceWidth": 3250,
+      "sourceHeight": 2760,
+      "threshold": 145,
+      "outputs": {
+        "structural": {
+          "file": "intel-4002-schematic-structural.svg",
+          "bytes": 8774184,
+          "sourceComponents": 156,
+          "preservedLabelComponents": 97,
+          "lineAndCurveElements": 15092,
+          "nativeLineElements": 27463,
+          "detectedJunctions": 7473,
+          "editableObjectIds": 38653,
+          "detectedCircles": 0,
+          "detectedRectangles": 7,
+          "detectedGates": 22,
+          "detectedCycles": 22,
+          "geometryElements": 22594,
+          "paths": 15092,
+          "labelGlyphs": 0,
+          "method": "connected-component separation + Zhang-Suen centerline thinning + junction and detached primitive classification"
+        },
+        "detail": {
+          "file": "intel-4002-schematic.svg",
+          "bytes": 2862476,
+          "paths": 3236,
+          "foregroundPaths": 0,
+          "settings": {
+            "ltres": 0.18,
+            "qtres": 0.18,
+            "pathomit": 0
+          }
+        },
+        "smooth": {
+          "file": "intel-4002-schematic-smooth.svg",
+          "bytes": 1935904,
+          "paths": 3236,
+          "foregroundPaths": 0,
+          "settings": {
+            "ltres": 0.82,
+            "qtres": 0.76,
+            "pathomit": 0.45
+          }
+        }
+      }
+    }
+  ]
+}

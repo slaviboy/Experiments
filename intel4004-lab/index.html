@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b121b">
-  <meta name="description" content="An interactive Intel 4004 learning lab: assembler, CPU emulator, calculator, hardware explorer and MOS circuit tracing workspace.">
+  <meta name="description" content="An interactive Intel 4004 and Busicom 141-PF learning lab: TypeScript assembler, CPU emulator, printer model, MCS-4 schematics and MOS circuit tracer.">
   <title>4004 Lab — Learn the first microprocessor</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="ctt.css">
+  <link rel="stylesheet" href="busicom.css">
 </head>
 <body>
   <div class="shell">
@@ -16,8 +17,9 @@
         <span class="brand-chip">04</span>
         <span><b>4004</b><small>MICROPROCESSOR LAB</small></span>
       </a>
-      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 1.2</div>
-      <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
+      <div class="top-meta"><span class="live-dot"></span> LOCAL EMULATOR <span class="meta-divider">/</span> REV 3.1
+        <a class="source-link" href="https://www.4004.com/downloads/" target="_blank" rel="noopener">PRIMARY SOURCES <span>↗</span></a>
+      </div>
     </header>
 
     <main id="top">
@@ -56,10 +58,11 @@
       <nav class="tabs" aria-label="Lab sections">
         <button class="tab active" data-tab="learn"><span class="tab-index">01</span> Learn</button>
         <button class="tab" data-tab="studio"><span class="tab-index">02</span> Emulator studio</button>
-        <button class="tab" data-tab="calculator"><span class="tab-index">03</span> Calculator</button>
-        <button class="tab" data-tab="hardware"><span class="tab-index">04</span> Silicon & hardware</button>
-        <button class="tab" data-tab="circuits"><span class="tab-index">05</span> Circuit tracer</button>
-        <button class="tab" data-tab="schematics"><span class="tab-index">06</span> MCS-4 schematics</button>
+        <button class="tab" data-tab="calculator"><span class="tab-index">03</span> CPU calculator</button>
+        <button class="tab" data-tab="busicom"><span class="tab-index">04</span> Busicom 141-PF</button>
+        <button class="tab" data-tab="hardware"><span class="tab-index">05</span> Silicon & hardware</button>
+        <button class="tab" data-tab="circuits"><span class="tab-index">06</span> Circuit tracer</button>
+        <button class="tab" data-tab="schematics"><span class="tab-index">07</span> MCS-4 schematics</button>
       </nav>
 
       <section class="tab-panel active" id="learnPanel">
@@ -261,6 +264,163 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
         <div class="info-banner"><b>Why only one digit per operand?</b><span>This teaching calculator loads each decimal input as one 4-bit nibble (0–9), matching the 4004’s native data width. Results can use multiple nibbles: for example, 9 × 9 = 81 (hex 0x51). Division shows quotient and remainder.</span></div>
       </section>
 
+      <section class="tab-panel" id="busicomPanel">
+        <div class="section-heading">
+          <div><div class="eyebrow">HISTORICAL APPLICATION / 04</div><h2>Busicom 141-PF printing calculator.</h2></div>
+          <p>Explore the original adding-machine workflow, keyboard matrix, 4003 shift registers, printer drum and firmware memory map.</p>
+        </div>
+        <div class="busicom-source-callout">
+          <b>How this mode works</b>
+          <span>This is a documented behavioural model based on the annotated Busicom firmware and wiring tables. It does not execute the recovered Busicom ROM binary. The CPU calculator tab still runs assembled 4004 instructions.</span>
+          <a href="https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt" target="_blank" rel="noopener">OPEN COMMENTED FIRMWARE ↗</a>
+        </div>
+        <div class="busicom-demo-strip">
+          <span class="eyebrow">TRY A HISTORICAL KEY SEQUENCE</span>
+          <button class="btn btn-small btn-outline" data-busicom-demo="add">18 + 42 + =</button>
+          <button class="btn btn-small btn-outline" data-busicom-demo="subtract">2007 + 1971 − =</button>
+          <button class="btn btn-small btn-outline" data-busicom-demo="multiply">125 × 5 =</button>
+          <button class="btn btn-small btn-outline" data-busicom-demo="divide">625 ÷ 5 =</button>
+          <button class="btn btn-small btn-outline" data-busicom-demo="chain">24 × 3 = 72 · ×2 = 48</button>
+          <button class="btn btn-small btn-outline" data-busicom-demo="sqrt">81 √ = 9</button><button class="btn btn-small btn-outline" data-busicom-demo="sqrt2">√2 = 1.414213562373</button>
+          <button class="btn btn-small btn-quiet" id="busicomResetBtn">RESET MACHINE</button>
+        </div>
+        <div class="busicom-main-grid">
+          <article class="panel-card busicom-keyboard-card">
+            <div class="panel-title-row"><div><div class="eyebrow">141-PF KEYBOARD / 10 SCAN COLUMNS × 4 ROW INPUTS</div><h3>Keyboard and switches</h3></div><span class="cpu-badge">32 KEY CODES</span></div>
+            <div class="busicom-switches">
+              <label>DECIMAL POINT
+                <select id="busicomDecimalPlaces"><option value="8" selected>FLOATING</option><option value="0">0 PLACES</option><option value="1">1 PLACE</option><option value="2">2 PLACES</option><option value="3">3 PLACES</option><option value="4">4 PLACES</option><option value="5">5 PLACES</option><option value="6">6 PLACES</option></select>
+              </label>
+              <label>ROUNDING SWITCH
+                <select id="busicomRounding"><option value="floating" selected>FLOATING · S2=0</option><option value="round">ROUND 5/4 · S2=1</option><option value="truncate">TRUNCATE · S2=8</option></select>
+              </label>
+              <label class="busicom-check"><input id="busicomSqrtRom" type="checkbox"> OPTIONAL SQRT ROM (4001 #4)</label>
+            </div>
+            <div class="busicom-keypad" id="busicomKeypad" aria-label="Busicom 141-PF keyboard"></div>
+            <p class="busicom-matrix-note">The first eight 4003 bits scan the 32 keys. Bit 8 reads the 8-position decimal-point switch; bit 9 reads the 3-position rounding switch. Those switch values are diode-encoded directly into ROM1. The source table describes the logical matrix as a mirrored version of the physical key layout.</p>
+            <div class="busicom-key-meta"><div><small>WORKING REGISTER PREVIEW · NOT AN ORIGINAL DISPLAY</small><b id="busicomEntry">—</b></div><div><small>LAST KEY / SCAN CODE</small><b id="busicomLastKey">—</b></div></div>
+            <div class="busicom-lamps"><span><i id="busicomMemoryLamp"></i>M MEMORY</span><span><i id="busicomOverflowLamp"></i>OVF OVERFLOW</span><span><i id="busicomNegativeLamp"></i>NEG SIGN</span><span id="busicomStatus">Ready.</span></div>
+          </article>
+          <article class="panel-card busicom-paper-card">
+            <div class="panel-title-row"><div><div class="eyebrow">MODEL-102 STYLE PAPER OUTPUT</div><h3>Printed tape</h3></div><div class="busicom-ribbon-select"><label for="busicomInk">RIBBON</label><select id="busicomInk"><option value="black">BLACK</option><option value="red">RED</option></select></div></div>
+            <div class="busicom-paper-note">The 141-PF had no electronic display. Numbers became visible on paper when a function key initiated printing.</div>
+            <div class="busicom-paper" id="busicomPaper" aria-live="polite"><div class="busicom-paper-empty">PAPER READY · ENTER A NUMBER, THEN PRESS A FUNCTION KEY</div></div>
+            <div class="busicom-paper-controls"><button class="btn btn-small btn-outline" id="busicomClearPaper">CLEAR PAPER VIEW</button><span id="busicomPaperCount">0 PRINT LINES</span></div>
+            <div class="busicom-totals-grid"><div><small>MAIN TOTAL · TR</small><b id="busicomTotal">0</b></div><div><small>SUBTOTAL · SR</small><b id="busicomSubtotal">0</b></div><div><small>MEMORY · MR</small><b id="busicomMemory">0</b></div><div><small>OPERAND · DR</small><b id="busicomOperand">—</b></div><div><small>CONSTANT · CR</small><b id="busicomConstant">—</b></div></div>
+          </article>
+        </div>
+        <div class="busicom-monitor-grid">
+          <article class="panel-card">
+            <div class="panel-title-row"><div><div class="eyebrow">KEYBOARD SCANNER / LIVE I/O</div><h3>4003 → 4001 → 4004</h3></div><span class="cpu-badge">10-BIT SHIFTER</span></div>
+            <p class="busicom-muted">The keyboard 4003 selects one of ten scan columns. The 4001 ROM1 port returns four row inputs; the key scan code is decoded by the firmware.</p>
+            <div class="busicom-bit-row"><span>4003 KEYBOARD SHIFT</span><div id="busicomKeyboardBits" class="busicom-bits"></div><b id="busicomKeyboardHex">000</b></div>
+            <div class="busicom-scan-values"><div><small>SCAN COLUMN</small><b id="busicomScanColumn">—</b></div><div><small>ROM1 ROW INPUT</small><b id="busicomRom1">$0</b></div><div><small>ROM0 OUTPUT</small><b id="busicomRom0">$0</b></div><div><small>SCAN CODE</small><b id="busicomScanCode">—</b></div></div>
+            <div class="busicom-event-list" id="busicomScanLog"><div class="trace-empty">Press a key to see its matrix column, row input and scan code.</div></div>
+          </article>
+          <article class="panel-card">
+            <div class="panel-title-row"><div><div class="eyebrow">PRINTER / 13-ROW ROTATING DRUM</div><h3>Drum and hammer shifters</h3></div><span class="cpu-badge">2 × 4003</span></div>
+            <p class="busicom-muted">The drum has 13 character sectors and 18 columns; column 16 is blank. Two cascaded 4003s provide the 20-bit hammer-select chain.</p>
+            <div class="busicom-drum" id="busicomDrumSectors"></div>
+            <div class="busicom-drum-controls"><button class="btn btn-small btn-outline" id="busicomDrumReset">RESET VIEW TO INDEX</button><button class="btn btn-small btn-outline" id="busicomDrumStep">STEP 28 ms →</button><button class="btn btn-small btn-primary" id="busicomDrumPlay">▶ PLAY 28 ms / SECTOR</button><output id="busicomDrumElapsed">0 / 364 ms</output></div>
+            <div class="busicom-bit-row"><span>20-BIT HAMMER REGISTER</span><div id="busicomHammerBits" class="busicom-bits"></div><b id="busicomHammerHex">00000</b></div>
+            <div class="busicom-serial-load"><div><span>4003 SERIAL INPUT · MSB FIRST</span><b id="busicomSerialClockCount">0 / 20 CLOCKS</b></div><div id="busicomSerialBits" class="busicom-serial-bits"><span class="trace-empty">Step a printer sector to load its 20-bit 4003 word.</span></div><small>ROM0 bit 1 carries serial data; ROM0 bit 2 clocks the two cascaded 4003s. The clock is idle after the 20-bit load.</small></div>
+            <div class="busicom-scan-values"><div><small>CPU TEST</small><b id="busicomTestPin">0</b></div><div><small>ROM2 INPUT</small><b id="busicomRom2">$0</b></div><div><small>RAM0 OUTPUT</small><b id="busicomRam0">$0</b></div><div><small>RAM1 LAMPS</small><b id="busicomRam1">$0</b></div></div>
+            <div class="busicom-printer-detail" id="busicomPrinterDetail">Print a line to inspect the 13 sector pulses and hammer mask.</div><div class="busicom-paper-advance"><span>ROM2 bit 3 · PAPER-ADVANCE INPUT</span><button class="btn btn-small btn-outline" id="busicomPaperAdvance">PULSE ADVANCE SWITCH</button></div>
+            <div class="busicom-hammer-map" id="busicomHammerMap"></div>
+            <p class="busicom-muted">The physical drum rotates continuously. This viewer aligns a repeatable full revolution to sector 0 so the 13 TEST intervals and index pulse are easy to inspect.</p><div class="busicom-drum-matrix-wrap"><div class="eyebrow">13-SECTOR × 18-COLUMN CHARACTER MATRIX</div><div class="busicom-drum-matrix" id="busicomDrumMatrix"></div></div>
+          </article>
+        </div>
+        <div class="busicom-system-grid">
+          <article class="panel-card">
+            <div class="eyebrow">THE REAL MCS-4 CONFIGURATION</div><h3>Chips on the Busicom system</h3>
+            <div class="busicom-chip-quantities">
+              <div><b>1 × 4004</b><span>CPU · instruction execution</span></div>
+              <div><b>5 × 4001</b><span>ROM · 4 base pages + optional SQRT page</span></div>
+              <div><b>2 × 4002</b><span>RAM · 8 number / state registers</span></div>
+              <div><b>3 × 4003</b><span>Shift registers · 1 keyboard + 2 printer</span></div>
+            </div>
+            <div class="busicom-topology">
+              <div class="busicom-topology-head"><b>FUNCTIONAL SIGNAL TOPOLOGY</b><small>PORT ROLES FROM THE ANNOTATED 141-PF FIRMWARE · NOT A BOARD NETLIST</small></div>
+              <svg viewBox="0 0 960 390" role="img" aria-label="Functional wiring diagram showing the Busicom 141-PF 4004 CPU connected to 4001 ROM, 4002 RAM, 4003 keyboard and printer shift registers, keyboard, printer drum and lamps">
+                <defs><marker id="busArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#65b7ab"/></marker></defs>
+                <g class="topology-wires" marker-end="url(#busArrow)">
+                  <path d="M480 90V116H185V145"/><path d="M480 116H480V145"/><path d="M480 116H775V145"/>
+                  <path d="M185 220V250H175V285"/><path d="M480 220V250H490V285"/><path d="M775 220V250H785V285"/>
+                  <path d="M320 185H405"/><path d="M555 185H640"/><path d="M185 315H95V350"/><path d="M785 315H875V350"/>
+                  <path d="M490 315V350"/>
+                </g>
+                <g class="topology-block cpu"><rect x="365" y="22" width="230" height="68" rx="7"/><text x="480" y="49" text-anchor="middle">4004 CPU</text><text x="480" y="69" text-anchor="middle" class="sub">4-bit processor · TEST input</text></g>
+                <g class="topology-block rom"><rect x="80" y="145" width="210" height="75" rx="6"/><text x="185" y="174" text-anchor="middle">4001 ROM × 5</text><text x="185" y="194" text-anchor="middle" class="sub">ROM0 clocks/data · ROM1 rows · ROM2</text></g>
+                <g class="topology-block ram"><rect x="375" y="145" width="210" height="75" rx="6"/><text x="480" y="174" text-anchor="middle">4002 RAM × 2</text><text x="480" y="194" text-anchor="middle" class="sub">RAM0 printer · RAM1 lamps</text></g>
+                <g class="topology-block io"><rect x="670" y="145" width="210" height="75" rx="6"/><text x="775" y="174" text-anchor="middle">4003 × 3</text><text x="775" y="194" text-anchor="middle" class="sub">1 keyboard · 2 cascaded printer</text></g>
+                <g class="topology-block external"><rect x="70" y="285" width="210" height="60" rx="6"/><text x="175" y="310" text-anchor="middle">KEYBOARD</text><text x="175" y="328" text-anchor="middle" class="sub">10 scan columns × 4 row inputs</text></g>
+                <g class="topology-block external"><rect x="385" y="285" width="210" height="60" rx="6"/><text x="490" y="310" text-anchor="middle">STATUS LAMPS</text><text x="490" y="328" text-anchor="middle" class="sub">Memory · overflow · minus</text></g>
+                <g class="topology-block external"><rect x="680" y="285" width="210" height="60" rx="6"/><text x="785" y="310" text-anchor="middle">DRUM PRINTER</text><text x="785" y="328" text-anchor="middle" class="sub">13 sectors · 18 columns · paper/ribbon</text></g>
+                <g class="topology-labels"><text x="185" y="270" text-anchor="middle">ROM0 bit 0 / ROM1 input</text><text x="480" y="270" text-anchor="middle">RAM1 output port</text><text x="775" y="270" text-anchor="middle">TEST · ROM2 index · RAM0 hammers</text></g>
+              </svg>
+              <p>Shared serial data is carried on ROM0 bit 1. ROM0 bit 0 clocks the keyboard 4003; ROM0 bit 2 clocks the two cascaded printer 4003s. TEST senses each drum sector and ROM2 bit 0 marks the drum index.</p>
+            </div>
+            <div class="busicom-ports-table">
+              <div><b>Device / port</b><b>Role in the 141-PF</b></div>
+              <div><span>4004 TEST</span><span>Printer drum sector timing signal</span></div>
+              <div><span>4001 ROM0</span><span>bit 0 keyboard 4003 clock · bit 1 shared serial data · bit 2 printer 4003 clock · bit 3 unused</span></div>
+              <div><span>4001 ROM1</span><span>Four keyboard matrix row inputs</span></div>
+              <div><span>4001 ROM2</span><span>bit 0 drum index · bit 3 paper-advance button · bits 1–2 unused</span></div>
+              <div><span>4002 RAM0</span><span>bit 0 ribbon color (0 black / 1 red) · bit 1 hammer fire · bit 3 paper advance · bit 2 unused</span></div>
+              <div><span>4002 RAM1</span><span>bit 0 memory lamp · bit 1 overflow lamp · bit 2 minus lamp · bit 3 unused</span></div>
+            </div>
+            <div class="busicom-hardware-timing"><div><b>1.35 µs</b><span>clock period used by this listing</span></div><div><b>10.8 µs</b><span>minimum one-cycle instruction</span></div><div><b>21.6 µs</b><span>two-cycle instruction</span></div></div>
+            <p class="busicom-muted">The annotated Busicom listing specifies a 1.35–2.00 µs system clock and uses 1.35 µs, giving nearly 740 kHz. This is historical reference timing, not simulated wall-clock CPU execution.</p>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">THE ORIGINAL FIRMWARE ARCHITECTURE</div><h3>ROM map and virtual machine</h3>
+            <p class="busicom-muted">The application uses native 4004 assembly for keyboard/printer drivers and an interpreted pseudo-instruction stream for calculator logic.</p>
+            <div class="busicom-rom-bar" id="busicomRomBar"></div>
+            <div class="busicom-rom-list" id="busicomRomList"></div>
+            <div class="busicom-vm-flow"><div><b>4004 machine code</b><span>Native assembly handles keyboard scanning, printer timing, I/O and bytecode fetch.</span></div><div><b>1-byte / 2-byte VM</b><span>One-byte entries invoke calculator primitives; two-byte entries carry conditional branches.</span></div><div><b>Calculator FSM</b><span>Registers and state codes drive the four-function calculator; the documented VM has no subroutine-call mechanism.</span></div></div>
+            <div class="busicom-vm-stats"><div><b>1,024 B</b><span>four-function ROM</span></div><div><b>1,280 B</b><span>with optional SQRT</span></div><div><b>80 B</b><span>data RAM total</span></div></div>
+            <p class="busicom-vm-note">The flowchart pseudo-instructions are not Intel 4004 opcodes. The historical application fits a compact interpreted state machine into the ROM pages; this lab documents that design but does not execute the recovered ROM bytes.</p>
+            <h4 class="busicom-subheading">LIVE FIRMWARE STATE CODES</h4><div class="busicom-live-state" id="busicomLiveState"></div><div class="busicom-state-code-table" id="busicomStateCodes"></div>
+            <div class="busicom-sqrt-theory"><b>OPTIONAL SQRT PAGE · DIGIT-PAIR ALGORITHM</b><p>The listing groups the radicand into decimal digit pairs and grows the root one digit at a time. For a current partial root <i>a</i>, the next digit <i>d</i> is accepted while the remaining value permits <i>(20a + d)d</i>. Appending pairs of zeroes continues the calculation into decimal places.</p><small>The √ key is unavailable unless the optional fifth 4001 ROM page ($400–$4FF) is installed.</small></div>
+            <div class="busicom-sqrt2-reference"><div class="busicom-subheading">ORIGINAL LISTING · SQRT(2) PRINTER TEST PATTERN</div><p>The annotated firmware gives the exact 20-bit words sent to the two cascaded 4003s for printing <code>1.4142135623730 SQ</code>. Bits are shown MSB→LSB; the final hex digit is the literal source value.</p><div class="busicom-sqrt2-scroll"><table><thead><tr><th>SECTOR</th><th>HEX</th><th>20 SERIAL BITS · MSB→LSB</th><th>HAMMER / GLYPH</th></tr></thead><tbody id="busicomSqrt2PrinterTrace"></tbody></table></div></div>
+          </article>
+        </div>
+        <div class="busicom-system-grid">
+          <article class="panel-card">
+            <div class="eyebrow">4002 RAM / NUMBER REGISTERS</div><h3>Eight logical number registers</h3>
+            <p class="busicom-muted">Two 4002s provide eight 20-character registers. Each contains sixteen main-memory nibbles and four status nibbles; the annotated application uses 14 decimal digits for normal number operations.</p>
+            <div class="busicom-ram-role-grid" id="busicomRamRoles"></div>
+            <div class="busicom-ram-layout">
+              <h4>ONE 4002 REGISTER = 20 FOUR-BIT CHARACTERS</h4>
+              <div id="busicomRamLayout"></div>
+              <div class="busicom-ram-caption"><span>M0–M15 · 16 BCD digit nibbles</span><span>S0–S3 · 4 status nibbles</span></div>
+            </div>
+            <div class="busicom-bcd-example"><div><b>−75.43 → BCD</b><span>M0=3 · M1=4 · M2=5 · M3=7 · remaining main cells 0</span></div><div><b>S0=F · S1=2</b><span>F denotes negative; 2 means two digits after the decimal point.</span></div></div>
+            <h4 class="busicom-subheading">STATUS-CHARACTER ROLES</h4><div class="busicom-status-map" id="busicomStatusCellRoles"></div>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">KEY TO PSEUDO-CODE ENTRY POINT</div><h3>What the keys dispatch</h3>
+            <div class="busicom-function-map" id="busicomFunctionMap"></div>
+            <p class="small-muted">These addresses and descriptions come from the annotated firmware pseudo-code table. The browser model uses them as documentation; it does not claim to execute those ROM locations.</p>
+            <div class="busicom-firmware-notes"><b>DOCUMENTED OPERATING DETAILS</b><span>After a multiply, CR retains the original multiplicand; after a divide, CR retains the divisor. A newly entered value followed by = can reuse that constant.</span><span>The listing documents a reset sequence of CM → C → EX when the memory and internal registers/flags are to be cleared.</span><span>Changing the decimal-point switch during an add/subtract chain can misalign numbers because the stored values are not normalized.</span></div>
+            <h4 class="busicom-subheading">SOURCE-LISTING TRACE · 24 × 3 = 72</h4><div class="busicom-multiply-trace" id="busicomMultiplyTrace"></div>
+          </article>
+        </div>
+        <details class="panel-card busicom-wiring-details">
+          <summary><span><b>Keyboard connector wiring table</b><small>Component-side and solder-side connector pins from the 4004.com wiring reference</small></span><span>EXPAND +</span></summary>
+          <div class="busicom-wiring-scroll"><table><thead><tr><th>Component-side function</th><th>Wire</th><th>Pin</th><th>Solder-side wire</th><th>Pin</th><th>Solder-side function</th></tr></thead><tbody id="busicomWiringBody"></tbody></table></div>
+          <p class="small-muted">The historical wiring page notes that a few assignments are uncertain; these listed keyboard connector rows are transcribed from its table.</p>
+          <a class="schematic-manual-link" href="https://www.4004.com/busicom/wiring/" target="_blank" rel="noopener">OPEN ORIGINAL WIRING TABLE ↗</a>
+        </details>
+        <div class="busicom-source-footer">
+          <a href="https://www.4004.com/busicom/" target="_blank" rel="noopener">141-PF PROJECT · ORIGINAL ADDING-MACHINE DESCRIPTION ↗</a>
+          <a href="https://dutchen18.gitlab.io/" target="_blank" rel="noopener">BROWSER WASM REPLICA ↗</a>
+          <a href="https://www.4004.com/research/mcs4/" target="_blank" rel="noopener">MCS-4 RESEARCH & REVERSE ENGINEERING ↗</a>
+          <a href="https://www.4004.com/busicom/simulator/" target="_blank" rel="noopener">ORIGINAL FLOWCHART SIMULATOR DOCUMENTATION ↗</a>
+          <a href="https://www.4004.com/2009/Busicom-141PF-Calculator_asm_rel-1-0-1.txt" target="_blank" rel="noopener">COMMENTED ASSEMBLY LISTING ↗</a>
+        </div>
+      </section>
+
       <section class="tab-panel" id="hardwarePanel">
         <div class="section-heading">
           <div><div class="eyebrow">PHYSICAL DESIGN / 04</div><h2>Silicon, signals & switches.</h2></div>
@@ -407,7 +567,33 @@ DONE:   JUN DONE   <span class="code-comment">; stop in a loop</span></pre>
             <a id="mcs4LicenseLink" class="schematic-manual-link" href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0 LICENSE ↗</a>
           </article>
         </div>
-        <div class="schematic-integrity-note"><b>Vector accuracy note:</b> these four local SVGs are derived from the MCS-4 analyzer BMP files supplied for this project. They contain native SVG line and rectangle geometry, with no embedded raster images. Their shapes reproduce the source bitmap grid; geometric line/rectangle classification is not the same as semantic transistor, gate or electrical-net recognition. No schematic generator, BMP downloader or first-run network dependency is required.</div>
+        <div class="schematic-research-grid">
+          <article class="panel-card">
+            <div class="eyebrow">MASK ↔ SCHEMATIC RECONCILIATION</div><h3>Why the two representations differ.</h3>
+            <p>The MCS-4 research describes a cross-check between extracted mask-layout and schematic netlists. Its 4004 comparison found this component count:</p>
+            <div class="schematic-netlist-table"><div><b>Component</b><b>Mask layout</b><b>Schematic</b></div><div><span>Transistors</span><b>1,807</b><b>1,741</b></div><div><span>Resistors</span><b>427</b><b>427</b></div><div><span>Capacitors</span><b>66</b><b>0 separate</b></div><div><span>ESD structures</span><b>8</b><b>8</b></div><div class="total"><span>Total entries</span><b>2,308</b><b>2,176</b></div></div>
+            <p class="small-muted">The 66-count difference is explained by bootstrap loads: the schematic marks these as resistor “B” symbols, while the physical layout contains resistor/capacitor/transistor combinations. Counts are source-reported, not generated from this app's SVG paths.</p>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">RESEARCH NOTES / KNOWN DIFFERENCES</div><h3>Do not assume a perfect one-to-one drawing.</h3>
+            <ul class="schematic-research-list"><li>Some polysilicon/diffusion overlaps resemble transistors in automated extraction but are bootstrap capacitors.</li><li>The published 4004 schematic is revision G; the compared mask artwork comes from an earlier revision.</li><li>The TEST pin differs: Schmitt-trigger circuit in the schematic, simple inverter in the mask artwork.</li><li>Some multi-input gate pin orders are permuted, and the JCN+ISZ decode is different but logically equivalent.</li></ul>
+            <div class="schematic-mask-colors"><span><i class="diffusion"></i>DIFFUSION</span><span><i class="poly"></i>POLYSILICON</span><span><i class="metal"></i>METAL</span></div>
+          </article>
+        </div>
+        <div class="schematic-research-grid schematic-analyzer-guide">
+          <article class="panel-card">
+            <div class="eyebrow">HOW THE ORIGINAL ANALYZER LINKS LAYERS</div><h3>Follow one signal from pad to schematic.</h3>
+            <ol class="schematic-research-list"><li>Open the MCS-4 analyzer archive and launch the Layout Analyzer and Schematic Analyzer windows.</li><li>Select a pad such as <code>RM</code> in the layout view; the matching pad and connected wire are highlighted in the schematic view.</li><li>Select a schematic wire to identify its matching output pad in the layout view. This is the source project's cross-highlight workflow.</li></ol>
+            <a class="schematic-manual-link" href="https://www.4004.com/assets/i400x_analyzer_20210324.zip" target="_blank" rel="noopener">DOWNLOAD ORIGINAL ANALYZER ARCHIVE ↗</a>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">MASK LAYER COLOR CONVENTION</div><h3>Read the composite artwork.</h3>
+            <p>The research project's composite mask images use a consistent layer palette. These colors describe physical mask layers; they are not logic-level colors.</p>
+            <div class="schematic-mask-colors"><span><i class="diffusion"></i>GREEN · DIFFUSION</span><span><i class="poly"></i>RED · POLYSILICON</span><span><i class="metal"></i>BLUE · METAL</span></div>
+            <p class="small-muted">The analyzer simulator uses a different palette in which color can also indicate logic state; do not confuse that with the static composite photomicrograph convention.</p>
+          </article>
+        </div>
+        <div class="schematic-integrity-note"><b>Vector accuracy note:</b> these four local SVGs are source-pixel-faithful geometric vectorizations of the MCS-4 analyzer BMP drawings. They are editable vector primitives, not semantic transistor/gate objects, a verified electrical netlist, or native Intel CAD source. The research project itself documents revision and bootstrap-load differences between schematic and mask-layout representations. No schematic generator, BMP downloader or first-run network dependency is required.</div>
       </section>
 
       <section class="tab-panel" id="circuitsPanel">

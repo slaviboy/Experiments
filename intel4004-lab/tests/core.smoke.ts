@@ -2,6 +2,8 @@ import { assemble } from '../src/core/assembler.ts';
 import { I4004 } from '../src/core/processor.ts';
 import { CALC_PROGRAMS } from '../src/data/examples.ts';
 import { MCS4_CHIPS } from '../src/data/chipset.ts';
+import { Busicom141PF, busicomDrumSectorForCharacter, busicomRoundingSwitchCode } from '../src/core/busicom.ts';
+import { BUSICOM_KEYS, BUSICOM_PRINTER_DRUM, BUSICOM_PRINTER_TIMING, BUSICOM_PRINTER_CHARACTER_MATRIX, BUSICOM_PRINTER_HAMMER_BITS, BUSICOM_SQRT2_PRINTER_SEQUENCE, BUSICOM_ROM_MAP, BUSICOM_STATE_CODES, BUSICOM_MULTIPLY_TRACE } from '../src/data/busicom.ts';
 import { analyseMosNetwork } from '../src/circuit/solver.ts';
 import type { CircuitComponent, CircuitWire, Point } from '../src/circuit/types.ts';
 
@@ -134,6 +136,128 @@ export function runCoreSmokeTests(): string[] {
   assert(MCS4_CHIPS.every((chip) => chip.svgWidth > 0 && chip.svgHeight > 0 && chip.svgObjects > 0), 'each bundled SVG has positive dimensions and object count metadata');
   assert(MCS4_CHIPS.map((chip) => chip.id).join(',') === '4001,4002,4003,4004', 'the four bundled SVG references are in MCS-4 order');
   results.push('MCS-4 source library: all four chips have one bundled SVG, native dimensions and source reference URLs');
+
+  const busicomAdd = new Busicom141PF();
+  ['digit-1', 'digit-8', 'add', 'digit-4', 'digit-2', 'add', 'equals'].forEach((key) => busicomAdd.press(key));
+  assert(busicomAdd.snapshot().entry === '60', 'Busicom 18 + 42 + = yields 60');
+  assert(busicomAdd.snapshot().paperLines.length === 3, 'Busicom adds print both entries and the equals total');
+  results.push('Busicom 141-PF adding-machine sequence: 18 + 42 + = prints 60');
+
+  const busicomSub = new Busicom141PF();
+  ['digit-2', 'digit-0', 'digit-0', 'digit-7', 'add', 'digit-1', 'digit-9', 'digit-7', 'digit-1', 'subtract', 'equals'].forEach((key) => busicomSub.press(key));
+  assert(busicomSub.snapshot().entry === '36', 'Busicom 2007 + 1971 − = yields 36');
+  const busicomMul = new Busicom141PF();
+  ['digit-1', 'digit-2', 'digit-5', 'multiply', 'digit-5', 'equals'].forEach((key) => busicomMul.press(key));
+  assert(busicomMul.snapshot().entry === '625', 'Busicom 125 × 5 = yields 625');
+  const busicomDiv = new Busicom141PF();
+  ['digit-6', 'digit-2', 'digit-5', 'divide', 'digit-5', 'equals'].forEach((key) => busicomDiv.press(key));
+  assert(busicomDiv.snapshot().entry === '125', 'Busicom 625 ÷ 5 = yields 125');
+  const chainMultiply = new Busicom141PF();
+  ['digit-2', 'digit-4', 'multiply', 'digit-3', 'equals'].forEach((key) => chainMultiply.press(key));
+  assert(chainMultiply.snapshot().entry === '72' && chainMultiply.snapshot().constant === '24', 'multiply saves the original factor in CR');
+  assert(chainMultiply.snapshot().firmwareState.rrS2 === 0 && chainMultiply.snapshot().firmwareState.drS2 === 0xb && chainMultiply.snapshot().firmwareState.wrS2 === 0 && chainMultiply.snapshot().firmwareState.wrS3 === 8, 'firmware state enters constant-multiply mode and exposes switch status after equals');
+  ['digit-2', 'equals'].forEach((key) => chainMultiply.press(key));
+  assert(chainMultiply.snapshot().entry === '48', 'a new number followed by equals reuses the constant multiplier in CR');
+  const chainDivide = new Busicom141PF();
+  ['digit-2', 'digit-4', 'divide', 'digit-3', 'equals'].forEach((key) => chainDivide.press(key));
+  assert(chainDivide.snapshot().entry === '8' && chainDivide.snapshot().constant === '3', 'divide saves the divisor in CR');
+  ['digit-6', 'equals'].forEach((key) => chainDivide.press(key));
+  assert(chainDivide.snapshot().entry === '2', 'a new number followed by equals reuses the constant divisor in CR');
+  results.push('Busicom 141-PF four-function and chained multiply/divide sequences');
+
+  const memory = new Busicom141PF();
+  ['digit-1', 'digit-0', 'memory-plus', 'clear-entry', 'rm'].forEach((key) => memory.press(key));
+  assert(memory.snapshot().memory === '10' && memory.snapshot().entry === '10', 'Busicom M+ and RM store and recall memory');
+  memory.press('clear');
+  assert(memory.snapshot().memory === '10', 'Busicom C preserves MR; CM is a separate memory clear');
+  memory.press('cm');
+  assert(memory.snapshot().memory === '0', 'Busicom CM clears MR');
+  const resetSequence = new Busicom141PF();
+  ['digit-2', 'digit-4', 'multiply', 'digit-3', 'equals', 'cm', 'clear', 'exchange'].forEach((key) => resetSequence.press(key));
+  assert(resetSequence.snapshot().memory === '0' && resetSequence.snapshot().constant === '0' && resetSequence.snapshot().entry === '0', 'documented CM → C → EX sequence clears MR and the retained RR/CR values');
+  results.push('Busicom memory behavior: M+, RM, C preserve, CM clears; CM → C → EX reset sequence');
+
+  const matrix = new Busicom141PF();
+  matrix.press('digit-1');
+  const digit1Scan = matrix.snapshot().scanEvents[0];
+  assert(digit1Scan.scanCode === 0x9b && digit1Scan.column === 6 && digit1Scan.row === 2 && digit1Scan.rom1Input === 4, 'Busicom digit 1 matrix location and scan code');
+  matrix.setDecimalPlaces(6);
+  const dpScan = matrix.snapshot().scanEvents[0];
+  assert(dpScan.source === 'decimal-switch' && dpScan.column === 8 && dpScan.rom1Input === 6, 'decimal switch is scanned on matrix bit 8');
+  matrix.setRounding('round');
+  const roundingScan = matrix.snapshot().scanEvents[0];
+  assert(roundingScan.source === 'rounding-switch' && roundingScan.column === 9 && roundingScan.rom1Input === 1, 'rounding switch is scanned on matrix bit 9');
+  matrix.setRounding('floating');
+  assert(matrix.snapshot().scanEvents[0].rom1Input === 0 && busicomRoundingSwitchCode('floating') === 0, 'WR.S2=0 is floating mode');
+  matrix.setRounding('truncate');
+  assert(matrix.snapshot().scanEvents[0].rom1Input === 8 && busicomRoundingSwitchCode('truncate') === 8, 'WR.S2=8 is truncating mode');
+  results.push('Busicom keyboard matrix: 8 key columns plus diode-coded D.P. and rounding switch columns');
+
+  const rounding = new Busicom141PF();
+  rounding.setDecimalPlaces(2);
+  rounding.setRounding('round');
+  ['digit-1', 'divide', 'digit-8', 'equals'].forEach((key) => rounding.press(key));
+  assert(rounding.snapshot().entry === '0.13', 'WR.S2=1 rounds 1 ÷ 8 to 0.13 at two decimal places');
+  const truncation = new Busicom141PF();
+  truncation.setDecimalPlaces(2);
+  truncation.setRounding('truncate');
+  ['digit-1', 'divide', 'digit-8', 'equals'].forEach((key) => truncation.press(key));
+  assert(truncation.snapshot().entry === '0.12', 'WR.S2=8 truncates 1 ÷ 8 to 0.12 at two decimal places');
+  const floating = new Busicom141PF();
+  floating.setDecimalPlaces(8);
+  floating.setRounding('floating');
+  ['digit-1', 'divide', 'digit-8', 'equals'].forEach((key) => floating.press(key));
+  assert(floating.snapshot().entry === '0.125', 'WR.S2=0 floating mode keeps 1 ÷ 8 as 0.125');
+  results.push('Busicom decimal / rounding switch codes: 0=floating, 1=rounding, 8=truncating');
+
+  const printer = new Busicom141PF();
+  ['digit-1', 'digit-8', 'add'].forEach((key) => printer.press(key));
+  const beforeDrum = printer.snapshot();
+  assert(beforeDrum.printerSectors.length === 13 && beforeDrum.printerSectors.every((sector) => sector.testPin === 1), 'Busicom printer prepares thirteen sector pulses');
+  const sectorZero = printer.stepPrinterSector();
+  assert(sectorZero.hardware.activeDrumSector === 0 && sectorZero.hardware.testPin === 1 && (sectorZero.hardware.rom2Input & 1) === 1, 'printer sector zero presents TEST and ROM2 index');
+  assert(sectorZero.hardware.printerSerialClockCount === 20 && sectorZero.hardware.printerSerialBits === '00000000000000000000' && (sectorZero.hardware.rom0Output & 4) === 0, 'each sector loads twenty MSB-first 4003 bits, then leaves ROM0 clock idle');
+  for (let i = 1; i < 13; i += 1) printer.stepPrinterSector();
+  const completedPrint = printer.snapshot();
+  assert(completedPrint.hardware.printerCycleComplete && completedPrint.hardware.printerCycleElapsedMs === 364 && (completedPrint.hardware.ram0Output & 8) !== 0, '13 sectors take 364ms and assert paper advance');
+  assert(completedPrint.printerSectors[1].hammerMask !== 0n, 'digit 1 energizes the correct number-column hammer at sector 1');
+  const subtractPrinter = new Busicom141PF();
+  ['digit-2', 'subtract'].forEach((key) => subtractPrinter.press(key));
+  assert(subtractPrinter.snapshot().printerSectors[2].hammerMask !== 0n, 'minus operator uses sector 2');
+  assert(BUSICOM_PRINTER_TIMING.sectorMs === 28 && BUSICOM_PRINTER_DRUM.length === 13, 'source printer timing and drum map');
+  assert(BUSICOM_PRINTER_CHARACTER_MATRIX.length === 13 && BUSICOM_PRINTER_CHARACTER_MATRIX.every((row) => row.length === 18 && row[15] === ''), 'printer character matrix has 13 rows × 18 columns with column 16 blank');
+  assert(BUSICOM_PRINTER_HAMMER_BITS.length === 20 && BUSICOM_PRINTER_HAMMER_BITS[0].column === 17 && BUSICOM_PRINTER_HAMMER_BITS[1].column === 18 && BUSICOM_PRINTER_HAMMER_BITS[2].column === null && BUSICOM_PRINTER_HAMMER_BITS[17].column === 15 && BUSICOM_PRINTER_HAMMER_BITS[18].column === null, '20-bit 4003 hammer map preserves special, numeric and unused positions');
+  assert(BUSICOM_SQRT2_PRINTER_SEQUENCE.length === 13 && BUSICOM_SQRT2_PRINTER_SEQUENCE.every((row) => row.binaryMsbFirst.length === 20 && BigInt(`0b${row.binaryMsbFirst}`) === BigInt(`0x${row.hex}`)), 'source SQRT(2) print schedule contains all 13 exact 20-bit words');
+  assert(busicomDrumSectorForCharacter('−') === 12, 'negative sign uses sector 12 in the number columns');
+  printer.setPaperAdvanceButton(true);
+  assert((printer.snapshot().hardware.rom2Input & 8) !== 0, 'paper advance button maps to ROM2 input bit 3');
+  printer.setPaperAdvanceButton(false);
+  assert((printer.snapshot().hardware.rom2Input & 8) === 0, 'paper advance button releases ROM2 input bit 3');
+  results.push('Busicom printer: 13-sector drum, 28ms timing, 20-bit hammer mapping, TEST/ROM2/RAM0 signals');
+
+  assert(BUSICOM_ROM_MAP.find((region) => region.start === 0x06a)?.end === 0x076, 'ROM map has exact printer drum synchronization range');
+  assert(BUSICOM_ROM_MAP.find((region) => region.start === 0x419)?.end === 0x427 && BUSICOM_ROM_MAP.find((region) => region.start === 0x4ab)?.end === 0x4ff, 'optional fifth ROM retains documented unused NOP ranges');
+  assert(BUSICOM_STATE_CODES.some((entry) => entry.register === 'DR.S2' && entry.code === 0xb) && BUSICOM_STATE_CODES.some((entry) => entry.register === 'RR.S2' && entry.code === 8), 'Busicom firmware state-code reference includes constant multiply and add/sub states');
+  assert(BUSICOM_MULTIPLY_TRACE.length === 5 && BUSICOM_MULTIPLY_TRACE.at(-1)?.registerEffect.includes('72'), 'documented source listing trace 24 × 3 = 72 is present');
+  results.push('Busicom firmware reference: exact ROM ranges, state codes, RAM status roles and worked pseudo-code trace');
+
+  const sqrt = new Busicom141PF();
+  sqrt.setSqrtRomInstalled(true);
+  ['digit-8', 'digit-1', 'sqrt'].forEach((key) => sqrt.press(key));
+  assert(sqrt.snapshot().entry === '9' && sqrt.snapshot().sqrtRomInstalled, 'optional ROM page enables the 81 square-root sequence');
+  const sqrtTwo = new Busicom141PF();
+  sqrtTwo.setSqrtRomInstalled(true);
+  ['digit-2', 'sqrt'].forEach((key) => sqrtTwo.press(key));
+  assert(sqrtTwo.snapshot().entry === '1.414213562373', 'optional square-root model reproduces the 13-place source example for √2');
+  assert(sqrtTwo.snapshot().paperLines[0]?.text === '1.4142135623730' && sqrtTwo.snapshot().printerSectors.map((row) => row.hammerMask.toString(16).toUpperCase().padStart(5, '0')).join(',') === BUSICOM_SQRT2_PRINTER_SEQUENCE.map((row) => row.hex).join(','), '√2 paper output and all 13 generated printer masks match the source listing exactly');
+  results.push('Busicom optional fifth 4001 ROM: optional SQRT plus 13-place √2 example');
+
+  const freshEquals = new Busicom141PF();
+  freshEquals.press('equals');
+  assert(freshEquals.snapshot().overflow, 'Busicom documented fresh-equals divide-by-zero quirk enters overflow');
+  freshEquals.press('clear');
+  assert(!freshEquals.snapshot().overflow, 'Busicom C clears overflow');
+  results.push('Busicom firmware edge case: fresh equals overflow and C recovery');
 
   return results;
 }
