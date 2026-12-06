@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zamunda Archive — Local Search</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">Z</div><div><b>ZAMUNDA ARCHIVE</b><small>LOCAL DATABASE SEARCH</small></div></div>
+  <div class="local-pill"><span></span> Running locally</div>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">YOUR OFFLINE ARCHIVE</div>
+    <h1>Find something<br><em>worth watching.</em></h1>
+    <p>Search 448,023 archived torrent records from one local database.</p>
+    <div class="searchbar"><span>⌕</span><input id="q" placeholder="Search words in titles, descriptions and categories…" autocomplete="off"><button id="searchBtn">Search</button></div>
+    <div class="search-hint">All typed words must match, in any order. Partial words work too.</div>
+    <div class="quickfilters">
+      <label><input type="checkbox" id="audio"> Bulgarian audio</label>
+      <label><input type="checkbox" id="subs"> Bulgarian subtitles</label>
+    </div>
+  </section>
+
+  <section class="stats" id="stats">
+    <div><b id="totalStat">—</b><span>ARCHIVE RECORDS</span></div>
+    <div><b id="audioStat">—</b><span>BULGARIAN AUDIO</span></div>
+    <div><b id="subsStat">—</b><span>BULGARIAN SUBTITLES</span></div>
+    <div><b id="ghostStat">—</b><span>GHOST RECORDS</span></div>
+  </section>
+
+  <section class="content">
+    <aside class="filters">
+      <div class="filter-head">REFINE RESULTS <button id="reset">Reset</button></div>
+      <label class="field-label" for="source">SOURCE</label>
+      <select id="source"><option value="">All sources</option><option value="z">Zamunda</option><option value="arenabg">ArenaBG</option><option value="zelka">Zelka</option></select>
+      <label class="field-label" for="category">CATEGORY</label>
+      <select id="category"><option value="">All categories</option></select>
+      <label class="field-label" for="status">ARCHIVE STATUS</label>
+      <select id="status"><option value="">All records</option><option value="active">Not marked ghost</option><option value="ghost">Marked ghost</option></select>
+      <label class="field-label" for="sort">SORT BY</label>
+      <select id="sort"><option value="relevance">Default order</option><option value="newest">Last updated</option><option value="oldest">Oldest update</option><option value="title">Title A–Z</option></select>
+      <div class="filter-note">The archive is read-only. Availability of a magnet or torrent is not guaranteed.</div>
+    </aside>
+    <section class="results">
+      <div class="results-head"><div><h2>Archive results</h2><p id="resultSummary">Loading database…</p></div><div class="source-legend">Z <span>Zamunda</span> · A <span>ArenaBG</span> · ZK <span>Zelka</span></div></div>
+      <div id="resultsList" class="result-list"><div class="empty">Loading archive…</div></div>
+      <div class="pagination"><button id="prev">← Previous</button><span id="pageInfo">Page 1</span><button id="next">Next →</button></div>
+    </section>
+  </section>
+  <footer>Local archive interface · Database content is not hosted or modified by this application.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>
